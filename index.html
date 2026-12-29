@@ -1,0 +1,3231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F2">
+<title>리틀하비투스 · 읽기 확인</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --bg: #FBF8F2;
+    --paper: #FFFFFF;
+    --ink: #3A3632;
+    --ink-soft: #6B645B;
+    --muted: #9A938A;
+    --line: #E6DED2;
+    --line-strong: #CFC5B6;
+    --blue: #6C9FF2;
+    --blue-dark: #4F83D8;
+    --blue-soft: #E8F1FF;
+    --blue-line: #B9D3FB;
+    --yellow: #FFD66B;
+    --yellow-soft: #FFF4D2;
+    --yellow-line: #EFCF82;
+    --green: #7DCBA4;
+    --green-soft: #E6F7EE;
+    --green-line: #A9DFC2;
+    --orange: #F2A65A;
+    --orange-soft: #FFF0DF;
+    --orange-line: #F4C998;
+    --red: #E77C7C;
+    --red-soft: #FDEAEA;
+    --red-line: #F0B4B4;
+    --purple: #A48BE0;
+    --purple-soft: #F1EBFF;
+    --gray-soft: #F0EDE8;
+    --radius: 20px;
+    --radius-sm: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    min-height: 100vh;
+    word-break: keep-all;
+  }
+  .hidden { display: none !important; }
+  .muted { color: var(--ink-soft); }
+  .small { font-size: 14px; }
+  .error-text { color: #C24C4C; }
+  .ok-text { color: #2E8B62; }
+  code { background: var(--gray-soft); border-radius: 6px; padding: 1px 6px; font-size: 0.92em; }
+  button { font-family: inherit; color: inherit; }
+  input, select, textarea { font-family: inherit; font-size: 17px; color: var(--ink); }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(251, 248, 242, .97);
+    border-bottom: 2px solid var(--line);
+  }
+  .topbar-row {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 16px;
+  }
+  .brand { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand small { font-weight: 600; color: var(--ink-soft); font-size: 13px; margin-left: 6px; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .conn-chip {
+    border-radius: 999px; border: 2px solid var(--line); background: #fff;
+    padding: 6px 12px; font-size: 13px; font-weight: 700; min-height: 40px; cursor: pointer;
+  }
+  .conn-chip.on { border-color: var(--green-line); background: var(--green-soft); color: #26734F; }
+  .conn-chip.off { color: var(--ink-soft); }
+  .conn-chip.err { border-color: var(--red-line); background: var(--red-soft); color: #B04040; }
+  .conn-chip.demo { border-color: var(--orange-line); background: var(--orange-soft); color: #96561A; }
+  .conn-chip.checking { border-color: var(--yellow-line); background: var(--yellow-soft); color: #8A5B00; }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 14px; border: 2px solid var(--line);
+    background: #fff; font-size: 21px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .demo-bar {
+    background: var(--orange-soft); border-bottom: 2px solid var(--orange-line);
+    color: #7A4A14; text-align: center; font-weight: 800; font-size: 14px; padding: 7px 12px;
+  }
+
+  /* ---------- screens ---------- */
+  .screen { display: none; max-width: 1120px; margin: 0 auto; padding: 16px 18px 140px; }
+  .screen.active { display: block; }
+  .screen-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .screen-title { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+  .screen-title .sub { font-size: 15px; color: var(--ink-soft); font-weight: 600; margin-left: 8px; }
+  .spacer { flex: 1; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 2px solid var(--line-strong); background: #fff; color: var(--ink);
+    border-radius: 16px; min-height: 50px; padding: 10px 18px;
+    font-size: 17px; font-weight: 700; cursor: pointer; text-align: center;
+    touch-action: manipulation; user-select: none; text-decoration: none;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.small { min-height: 44px; padding: 6px 12px; font-size: 15px; border-radius: 12px; }
+  .btn.big { min-height: 68px; font-size: 21px; border-radius: 20px; padding: 12px 24px; }
+  .btn.primary { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
+  .btn.primary-soft { background: var(--blue-soft); border-color: var(--blue-line); color: #2F5FB3; }
+  .btn.warn { background: var(--orange-soft); border-color: var(--orange-line); color: #8A5218; }
+  .btn.danger { background: var(--red-soft); border-color: var(--red-line); color: #A83A3A; }
+  .btn.ghost { background: transparent; border-color: var(--line); }
+  .btn.active, .btn[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--blue); color: #2F5FB3; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn:disabled:active { transform: none; }
+  .btn.wide { width: 100%; }
+  .btn.auto { width: auto; }
+
+  /* ---------- home ---------- */
+  .home-hero { padding: 26px 0 6px; text-align: center; }
+  .home-hero h1 { font-size: 34px; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .home-hero p { color: var(--ink-soft); margin: 0 auto 8px; max-width: 560px; font-size: 17px; }
+  .home-badges { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 14px 0 24px; }
+  .pill { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+  .pill.blue { border-color: var(--blue-line); background: var(--blue-soft); color: #2F5FB3; }
+  .pill.yellow { border-color: var(--yellow-line); background: var(--yellow-soft); color: #8A5B00; }
+  .pill.green { border-color: var(--green-line); background: var(--green-soft); color: #26734F; }
+  .home-menu { display: grid; gap: 14px; max-width: 480px; margin: 0 auto; }
+  .home-menu .btn { min-height: 86px; font-size: 24px; border-radius: 24px; }
+  .home-setup {
+    max-width: 560px; margin: 0 auto 18px; text-align: left;
+    background: #fff; border: 2px dashed var(--blue-line); border-radius: 20px; padding: 16px 18px;
+  }
+  .home-setup h3 { margin: 0 0 4px; font-size: 17px; }
+  .home-setup p { margin: 0 0 10px; font-size: 14px; color: var(--ink-soft); }
+  .home-setup .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .home-foot { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; }
+
+  /* ---------- student cards ---------- */
+  .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .text-input {
+    width: 100%; border: 2px solid var(--line-strong); border-radius: 14px; background: #fff;
+    padding: 12px 14px; min-height: 50px; outline: none;
+  }
+  .text-input:focus { border-color: var(--blue); }
+  .text-input.big { font-size: 22px; min-height: 60px; font-weight: 700; }
+  .pin-input { letter-spacing: 8px; text-align: center; }
+  .student-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+  .student-card {
+    position: relative; min-height: 132px; border: 2px solid var(--blue-line); border-radius: 24px;
+    background: #fff; cursor: pointer; padding: 16px 12px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  }
+  .student-card:active { background: var(--blue-soft); }
+  .student-name { font-size: 28px; font-weight: 800; letter-spacing: -0.01em; }
+  .student-sub { font-size: 14px; color: var(--ink-soft); font-weight: 600; min-height: 20px; }
+  .recent-dot {
+    position: absolute; top: 8px; left: 8px; background: var(--green-soft); border: 2px solid var(--green-line);
+    color: #26734F; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 8px;
+  }
+  .reread-dot {
+    position: absolute; top: 8px; right: 8px; background: var(--orange-soft); border: 2px solid var(--orange-line);
+    color: #8A5218; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 8px;
+  }
+  .empty-box { border: 2px dashed var(--line-strong); border-radius: 18px; padding: 26px 16px; text-align: center; color: var(--ink-soft); background: #fff; }
+  .loading-line { color: var(--muted); padding: 26px 4px; text-align: center; }
+
+  /* ---------- photo ---------- */
+  .photo-tips { display: grid; gap: 10px; max-width: 520px; margin: 0 auto 22px; }
+  .tip-row { display: flex; align-items: center; gap: 10px; border: 2px solid var(--line); border-radius: 16px; background: #fff; padding: 10px 14px; font-weight: 600; }
+  .tip-row .emo { font-size: 24px; }
+  .photo-actions { display: grid; gap: 12px; max-width: 520px; margin: 0 auto; }
+  .photo-actions label.btn { cursor: pointer; }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+
+  /* ---------- crop ---------- */
+  .crop-area { display: flex; justify-content: center; }
+  .crop-wrap { position: relative; display: inline-block; max-width: 100%; border-radius: 16px; overflow: hidden; border: 2px solid var(--line-strong); background: #222; touch-action: none; }
+  .crop-wrap canvas { display: block; }
+  .crop-overlay { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; }
+  .crop-box { position: absolute; border: 3px solid #fff; box-shadow: 0 0 0 9999px rgba(40, 36, 30, .42); border-radius: 4px; pointer-events: none; }
+  .crop-handle { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 4px solid var(--blue); transform: translate(-50%, -50%); pointer-events: none; }
+  .crop-hint { text-align: center; color: var(--ink-soft); font-size: 14px; margin: 10px 0 0; }
+  .crop-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+  /* ---------- ocr loading ---------- */
+  .full-overlay {
+    position: fixed; inset: 0; z-index: 80; background: rgba(251, 248, 242, .94);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px;
+  }
+  .spinner {
+    width: 54px; height: 54px; border-radius: 50%; border: 6px solid var(--blue-soft); border-top-color: var(--blue);
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-big-text { font-size: 22px; font-weight: 800; }
+
+  /* ---------- confirm (S3/S4) ---------- */
+  .warn-box { border: 2px solid var(--yellow-line); background: var(--yellow-soft); border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; }
+  .warn-line { font-size: 15px; font-weight: 600; color: #7A5200; }
+  .warn-line + .warn-line { margin-top: 4px; }
+  .confirm-meta { font-size: 14px; color: var(--ink-soft); margin-bottom: 10px; }
+  .confirm-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(200px, .7fr); gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .confirm-grid { grid-template-columns: 1fr; } }
+  .seg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 26px; }
+  .seg-item {
+    position: relative; width: 100%; display: flex; align-items: center; gap: 12px;
+    border: 2px solid var(--line); border-radius: 16px; background: #fff; padding: 10px 14px;
+    min-height: 58px; text-align: left; font-size: 22px; font-weight: 700; cursor: pointer;
+  }
+  .seg-item:not(:last-child)::after {
+    content: '/'; position: absolute; left: 50%; bottom: -25px; transform: translateX(-50%);
+    color: var(--line-strong); font-weight: 800; font-size: 20px;
+  }
+  .seg-item .no {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--blue-soft);
+    border: 2px solid var(--blue-line); color: #2F5FB3; font-size: 15px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .seg-item .seg-text { flex: 1; min-width: 0; }
+  .seg-item.flagged { border-color: var(--red-line); background: var(--red-soft); }
+  .seg-item .flag-dot { color: #D04B4B; font-size: 18px; }
+  .thumb-card { border: 2px solid var(--line); border-radius: 18px; background: #fff; padding: 10px; cursor: zoom-in; text-align: center; }
+  .thumb-card img { width: 100%; border-radius: 12px; display: block; border: 1px solid var(--line); }
+  .thumb-card .cap { font-size: 13px; color: var(--ink-soft); margin-top: 6px; font-weight: 600; }
+  .confirm-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .flag-hint { font-size: 14px; color: #B04040; font-weight: 700; }
+  .action-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+    background: rgba(251, 248, 242, .97); border-top: 2px solid var(--line);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap;
+  }
+  .action-bar .btn { min-width: 132px; flex: 0 1 240px; }
+  .action-bar .bar-hint { flex-basis: 100%; text-align: center; font-size: 13px; color: #B04040; font-weight: 700; }
+
+  /* ---------- record ---------- */
+  .rec-prep { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding-top: 6px; }
+  .hint-bubble { background: var(--yellow-soft); border: 2px solid var(--yellow-line); color: #7A5200; font-weight: 800; border-radius: 999px; padding: 8px 18px; font-size: 17px; }
+  .first-seg { font-size: 32px; font-weight: 800; border: 2px solid var(--blue-line); background: var(--blue-soft); border-radius: 22px; padding: 16px 26px; max-width: 680px; }
+  .mic-btn {
+    width: 172px; height: 172px; border-radius: 50%; border: 4px solid var(--blue-dark); background: var(--blue);
+    color: #fff; font-size: 26px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .mic-btn:active { transform: scale(.97); }
+  .mic-btn .mic-icon { font-size: 40px; line-height: 1; }
+  .rec-active { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .rec-timer { font-size: 42px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .level-meter { display: flex; align-items: flex-end; gap: 6px; height: 70px; width: min(420px, 88vw); justify-content: center; }
+  .level-bar { width: 16px; height: 8%; border-radius: 8px; background: var(--line); transition: height .07s linear, background .1s linear; }
+  .level-bar.on { background: var(--green); }
+  .rec-seglist { width: min(680px, 94vw); max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; border: 2px solid var(--line); border-radius: 16px; background: #fff; padding: 10px 12px; }
+  .rec-seg { display: flex; gap: 10px; align-items: baseline; font-size: 18px; font-weight: 600; color: var(--ink-soft); }
+  .rec-seg .no { color: var(--muted); font-size: 13px; min-width: 22px; }
+  .stop-btn { min-width: 260px; min-height: 74px; font-size: 24px; background: var(--red-soft); border-color: var(--red-line); color: #A83A3A; border-radius: 22px; }
+  .preview-card { max-width: 620px; margin: 0 auto; background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 18px; text-align: center; }
+  .preview-title { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+  .preview-card audio { width: 100%; margin: 6px 0 8px; }
+  .error-box { margin-top: 10px; border: 2px solid var(--red-line); background: var(--red-soft); color: #A83A3A; border-radius: 14px; padding: 10px 12px; font-weight: 700; font-size: 15px; }
+  .countdown { font-size: 150px; font-weight: 900; color: var(--blue); line-height: 1; }
+  .progress-card { width: min(420px, 86vw); background: #fff; border: 2px solid var(--blue-line); border-radius: 22px; padding: 22px; text-align: center; }
+  .progress-text { font-size: 19px; font-weight: 800; margin-bottom: 12px; }
+  .progress-track { height: 18px; background: var(--gray-soft); border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 5%; background: var(--blue); border-radius: 999px; transition: width .3s ease; }
+
+  /* ---------- done ---------- */
+  .done-box { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-top: 28px; }
+  .done-check {
+    width: 132px; height: 132px; border-radius: 50%; background: var(--green-soft); border: 4px solid var(--green-line);
+    display: flex; align-items: center; justify-content: center; font-size: 72px; color: #2E8B62;
+  }
+  .done-title { font-size: 30px; font-weight: 800; }
+  .done-sub { color: var(--ink-soft); }
+
+  /* ---------- teacher ---------- */
+  .teacher-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .teacher-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 20px; font-weight: 800; font-size: 17px; min-height: 48px; cursor: pointer; }
+  .tab-btn.active { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip-btn { border: 2px solid var(--line); border-radius: 999px; padding: 8px 14px; background: #fff; font-weight: 700; font-size: 16px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .chip-btn.active { background: var(--blue-soft); border-color: var(--blue); color: #2F5FB3; }
+  .chip-count { background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: 13px; min-width: 24px; text-align: center; }
+  .chip-btn.active .chip-count { border-color: var(--blue-line); }
+  .list-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  select.text-input { width: auto; min-width: 150px; padding: 8px 12px; min-height: 44px; }
+  .list-updated { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .session-list { display: flex; flex-direction: column; gap: 10px; }
+  .session-card {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+    border: 2px solid var(--line); border-radius: 18px; background: #fff; padding: 12px 14px; min-height: 76px;
+  }
+  .session-card:active { background: var(--blue-soft); }
+  .badge-warn { flex-shrink: 0; min-width: 58px; text-align: center; background: var(--yellow-soft); border: 2px solid var(--yellow-line); color: #8A5B00; font-weight: 800; border-radius: 999px; padding: 4px 10px; }
+  .badge-ok { flex-shrink: 0; min-width: 58px; text-align: center; background: var(--green-soft); border: 2px solid var(--green-line); color: #26734F; font-weight: 800; border-radius: 999px; padding: 4px 10px; }
+  .sc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .sc-name { font-size: 21px; font-weight: 800; }
+  .sc-sub { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+  .sc-side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .flag-badge { color: #B45309; font-weight: 800; font-size: 13px; }
+  .err-badge { background: var(--red-soft); border: 2px solid var(--red-line); color: #A83A3A; border-radius: 999px; padding: 2px 8px; font-size: 13px; font-weight: 800; }
+  .sc-status { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .sc-go { font-size: 15px; font-weight: 800; color: #2F5FB3; }
+
+  /* ---------- detail ---------- */
+  .detail-summary { font-size: 14px; color: var(--ink-soft); font-weight: 600; margin-bottom: 12px; }
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+  .player-card { border: 2px solid var(--blue-line); border-radius: 22px; background: #fff; padding: 14px; margin-bottom: 14px; }
+  .player-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .play-btn { width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--blue-dark); background: var(--blue); color: #fff; font-size: 23px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .time-cur { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 56px; }
+  .time-dur { font-size: 15px; color: var(--ink-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .speed-group { display: flex; gap: 4px; }
+  .speed-btn { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 800; min-height: 36px; cursor: pointer; }
+  .speed-btn.active { background: var(--blue-soft); border-color: var(--blue); color: #2F5FB3; }
+  .seek-bar { width: 100%; accent-color: var(--blue); margin: 10px 0 6px; min-height: 32px; }
+  .seg-blocks { display: flex; gap: 3px; height: 44px; margin-bottom: 8px; }
+  .seg-block {
+    min-width: 0; flex-basis: 0; border-radius: 8px; border: 2px solid var(--blue-line); background: var(--blue-soft);
+    color: var(--ink-soft); font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .seg-block.selected { border-color: var(--blue); background: #D9E8FF; color: #2F5FB3; }
+  .seg-block.active { border-color: var(--yellow-line); background: var(--yellow-soft); color: #7A5200; }
+  .audio-missing { font-size: 14px; color: #96561A; background: var(--orange-soft); border: 2px solid var(--orange-line); border-radius: 12px; padding: 8px 10px; font-weight: 600; }
+  .detail-segments { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .d-seg { display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); border-radius: 16px; background: #fff; padding: 6px 8px 6px 10px; cursor: pointer; flex-wrap: wrap; }
+  .d-seg.selected { border-color: var(--blue); background: var(--blue-soft); }
+  .d-seg.suspicious { border-color: var(--yellow-line); background: var(--yellow-soft); }
+  .d-seg.suspicious.selected { border-color: var(--blue); }
+  .d-seg .no { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: var(--ink-soft); }
+  .d-seg .txt { flex: 1; min-width: 90px; font-size: 20px; font-weight: 700; }
+  .d-seg .badges { display: flex; gap: 4px; flex-wrap: wrap; }
+  .d-seg .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .d-seg .seg-play, .d-seg .seg-edit { flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; font-size: 16px; }
+  .badge-sus { background: var(--yellow); border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 800; color: #6B4600; }
+  .badge-flag { color: #B45309; font-weight: 800; font-size: 14px; }
+  .badge-gate { background: var(--purple-soft); border: 1.5px solid var(--purple); color: #5B44A0; border-radius: 999px; padding: 1px 7px; font-size: 12px; font-weight: 800; }
+  .badge-override { background: var(--green-soft); border: 1.5px solid var(--green-line); color: #26734F; border-radius: 999px; padding: 1px 7px; font-size: 12px; font-weight: 800; }
+  .tag-chip { border: 2px solid var(--tc, #888); color: var(--tc, #555); background: var(--tcs, #f4f4f4); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .t-blue { --tc: #4E7FD6; --tcs: #E9F1FE; }
+  .t-purple { --tc: #8567CE; --tcs: #F1EBFF; }
+  .t-orange { --tc: #D98428; --tcs: #FFF0DF; }
+  .t-red { --tc: #D55656; --tcs: #FDEAEA; }
+  .t-green { --tc: #3D9E76; --tcs: #E6F7EE; }
+  .t-gray { --tc: #7C7C7C; --tcs: #F0EDE8; }
+  .tag-tray { border: 2px dashed var(--line-strong); border-radius: 18px; background: #FFFDF7; padding: 12px 14px; margin-top: 14px; }
+  .tray-label { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+  .tag-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tag-btn { min-height: 46px; border-radius: 999px; border: 2px solid var(--tc, #aaa); color: var(--tc, #555); background: #fff; padding: 6px 14px; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .tag-btn.active { background: var(--tc, #888); color: #fff; }
+  .tag-btn:disabled { opacity: .4; }
+  .note-row { display: grid; gap: 6px; margin-top: 10px; }
+  .field-label { display: block; font-size: 13px; font-weight: 700; color: var(--ink-soft); margin: 10px 0 4px; }
+  .photo-side { border: 2px solid var(--line); border-radius: 22px; background: #fff; padding: 12px; }
+  .photo-side img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; cursor: zoom-in; }
+  .photo-side .cap { font-size: 13px; color: var(--ink-soft); margin-top: 6px; font-weight: 600; text-align: center; }
+  .photo-missing { border: 2px dashed var(--line-strong); border-radius: 16px; padding: 24px 12px; text-align: center; color: var(--muted); font-size: 14px; }
+  .action-bar.busy { opacity: .6; pointer-events: none; }
+
+  /* ---------- stats ---------- */
+  .stats-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .stats-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat-card { border: 2px solid var(--blue-line); background: #fff; border-radius: 18px; padding: 12px; text-align: center; }
+  .stat-num { font-size: 30px; font-weight: 800; color: #2F5FB3; line-height: 1.2; }
+  .stat-label { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .panel { border: 2px solid var(--line); border-radius: 20px; background: #fff; padding: 14px 16px; margin-bottom: 14px; }
+  .panel h3 { margin: 0 0 10px; font-size: 17px; }
+  .bar-list { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; }
+  .bar-rank { width: 18px; font-weight: 800; color: var(--muted); font-size: 13px; }
+  .bar-label { width: 104px; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; height: 22px; background: var(--gray-soft); border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; min-width: 6px; }
+  .bar-count { width: 48px; text-align: right; font-weight: 800; font-size: 14px; }
+  .seg-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mini-chip { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 15px; }
+  .mini-chip b { color: #2F5FB3; }
+  .trend { display: flex; align-items: flex-end; gap: 8px; height: 96px; padding-top: 8px; overflow-x: auto; }
+  .trend-item { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 28px; }
+  .trend-bar { width: 18px; background: var(--blue); border: 2px solid var(--blue-dark); border-radius: 6px 6px 0 0; }
+  .trend-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .recent-list { display: flex; flex-direction: column; gap: 6px; }
+  .recent-row { display: flex; gap: 10px; align-items: center; border-bottom: 1px dashed var(--line); padding: 6px 2px; font-size: 15px; }
+  .recent-date { width: 48px; color: var(--ink-soft); font-weight: 700; font-size: 13px; }
+  .recent-title { flex: 1; font-weight: 700; }
+  .recent-count { font-weight: 800; color: #2F5FB3; }
+  .recent-status { font-size: 13px; color: var(--ink-soft); }
+
+  /* ---------- settings / switch ---------- */
+  .switch-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .switch-row input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--blue); flex-shrink: 0; }
+  .demo-note { color: #96561A; background: var(--orange-soft); border: 2px solid var(--orange-line); border-radius: 12px; padding: 6px 10px; }
+
+  /* ---------- modal / toast ---------- */
+  .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(58, 54, 50, .38); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal { background: #fff; border: 2px solid var(--line-strong); border-radius: 24px; width: min(560px, 100%); max-height: 92vh; overflow: auto; padding: 22px; }
+  .modal.wide { width: min(880px, 100%); }
+  .modal-title { font-size: 22px; font-weight: 800; margin-bottom: 12px; }
+  .modal-body p { margin: 0 0 10px; }
+  .modal-body img { max-width: 100%; border-radius: 14px; display: block; margin: 0 auto; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .modal-actions .btn { flex: 1 1 auto; }
+  .warn-list { margin: 0 0 10px; padding-left: 20px; font-weight: 600; color: #7A5200; }
+  .toast {
+    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+    background: #3A3632; color: #fff; font-weight: 700; font-size: 15px;
+    padding: 12px 20px; border-radius: 999px; z-index: 200; max-width: 90vw; text-align: center;
+  }
+  @media (max-width: 600px) {
+    .brand small { display: none; }
+    .screen { padding-left: 12px; padding-right: 12px; }
+    .home-hero h1 { font-size: 28px; }
+    .first-seg { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div id="topbarWrap" class="topbar">
+  <div id="demoBar" class="demo-bar hidden">🧪 데모(연습) 모드 — 실제 서버에 저장되지 않아요. 새로고침하면 데모 데이터가 처음으로 돌아가요.</div>
+  <div class="topbar-row">
+    <div class="brand" id="brandTitle">리틀하비투스 <small>읽기 확인</small></div>
+    <div class="header-right">
+      <button type="button" id="connChip" class="conn-chip off" title="연결 상태 · 누르면 설정">⚪ 서버 미연결</button>
+      <button type="button" id="btnOpenSettings" class="icon-btn" aria-label="설정" title="설정">⚙</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== S0 홈 ===== -->
+<section class="screen" id="screen-home">
+  <div class="home-hero">
+    <h1>읽기 확인</h1>
+    <p>읽을 지문을 찍고, 소리 내어 읽어요.<br>선생님은 나중에 들으며 확인해요.</p>
+    <div class="home-badges">
+      <span class="pill blue">📷 찍기</span>
+      <span class="pill yellow">✏️ 마디 확인</span>
+      <span class="pill green">🎙️ 녹음</span>
+    </div>
+  </div>
+
+  <div id="homeSetupHint" class="home-setup hidden">
+    <h3 id="homeSetupTitle">처음이세요? 서버 주소를 연결해 주세요</h3>
+    <p id="homeSetupMsg">Apps Script 웹 앱을 배포한 주소를 넣으면 바로 실제로 저장돼요. 아직이라면 데모로 화면을 먼저 눌러 볼 수 있어요.</p>
+    <div class="row">
+      <button type="button" id="btnHomeConnect" class="btn small primary-soft">연결 설정 열기</button>
+      <button type="button" id="btnHomeDemo" class="btn small">데모로 둘러보기</button>
+    </div>
+  </div>
+
+  <div class="home-menu">
+    <button type="button" id="btnStudentStart" class="btn primary">학생 읽기 시작</button>
+    <button type="button" id="btnTeacherEntry" class="btn">선생님 검수 (PIN)</button>
+  </div>
+  <div class="home-foot">리틀하비투스 학원 · 공용 태블릿용</div>
+</section>
+
+<!-- ===== S1 이름 선택 ===== -->
+<section class="screen" id="screen-students">
+  <div class="screen-head">
+    <button type="button" id="btnStudentsBack" class="btn small">← 처음으로</button>
+    <h2 class="screen-title">누구인가요?</h2>
+  </div>
+  <div class="search-row">
+    <input id="studentSearch" class="text-input" type="search" autocomplete="off" placeholder="이름이나 초성으로 찾기 (예: ㄱㅎㅈ)">
+  </div>
+  <div id="studentGrid" class="student-grid"></div>
+  <div id="studentEmpty" class="empty-box hidden">찾는 친구가 없어요.<br>선생님께 이름을 알려 주세요.</div>
+  <div id="studentLoadError" class="empty-box hidden">
+    <div id="studentLoadErrorMsg" style="margin-bottom:10px;">목록을 불러오지 못했어요.</div>
+    <button type="button" id="btnStudentsRetry" class="btn small primary-soft">다시 불러오기</button>
+  </div>
+</section>
+
+<!-- ===== S2 지문 촬영 (설계서 S1) ===== -->
+<section class="screen" id="screen-photo">
+  <div class="screen-head">
+    <button type="button" id="btnPhotoBack" class="btn small">← 이름 다시 고르기</button>
+    <h2 class="screen-title">읽을 지문을 찍어 주세요<span class="sub" id="photoWho"></span></h2>
+  </div>
+  <div class="photo-tips">
+    <div class="tip-row"><span class="emo">💡</span><span>그림자가 지지 않게 밝게 비춰 주세요</span></div>
+    <div class="tip-row"><span class="emo">✋</span><span>손가락과 책 테두리는 넣지 않아요</span></div>
+    <div class="tip-row"><span class="emo">🔍</span><span>지문 부분만 크게 찍어 주세요</span></div>
+  </div>
+  <div class="photo-actions">
+    <input id="cameraInput" type="file" accept="image/*" capture="environment">
+    <label for="cameraInput" class="btn big primary">📷 사진 찍기</label>
+    <input id="galleryInput" type="file" accept="image/*">
+    <label for="galleryInput" class="btn big">🖼️ 사진 선택</label>
+  </div>
+</section>
+
+<!-- ===== S2 크롭 ===== -->
+<section class="screen" id="screen-crop">
+  <div class="screen-head">
+    <button type="button" id="btnCropBack" class="btn small">← 다시 찍기</button>
+    <h2 class="screen-title">지문 부분만 잘라 주세요</h2>
+  </div>
+  <div class="crop-area">
+    <div id="cropWrap" class="crop-wrap">
+      <canvas id="cropCanvas"></canvas>
+      <div id="cropOverlay" class="crop-overlay">
+        <div id="cropBox" class="crop-box">
+          <span class="crop-handle" style="left:0;top:0;"></span>
+          <span class="crop-handle" style="left:100%;top:0;"></span>
+          <span class="crop-handle" style="left:0;top:100%;"></span>
+          <span class="crop-handle" style="left:100%;top:100%;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="crop-hint">모서리나 테두리를 끌어서 맞춰요. 네모 안을 끌면 통째로 옮길 수 있어요.</p>
+  <div class="crop-actions">
+    <button type="button" id="btnRotate" class="btn small">↻ 90° 돌리기</button>
+    <button type="button" id="btnUseAll" class="btn small">전체 사용</button>
+    <button type="button" id="btnCropNext" class="btn big primary" style="min-width:220px;">다음 →</button>
+  </div>
+</section>
+
+<!-- OCR 로딩 -->
+<div id="ocrLoading" class="full-overlay hidden">
+  <div class="spinner"></div>
+  <div class="loading-big-text">글자를 읽고 있어요…</div>
+  <div class="muted">잠깐만 기다려 주세요</div>
+</div>
+
+<!-- ===== S3 글자·마디 확인 (설계서 S3) ===== -->
+<section class="screen" id="screen-confirm">
+  <div class="screen-head">
+    <button type="button" id="btnConfirmBack" class="btn small">← 다시 찍기</button>
+    <h2 class="screen-title">지문 확인</h2>
+  </div>
+  <div id="ocrWarnings" class="warn-box hidden"></div>
+  <div id="confirmMeta" class="confirm-meta"></div>
+  <div class="confirm-grid">
+    <div>
+      <ul id="segmentList" class="seg-list"></ul>
+      <div class="confirm-tools">
+        <button type="button" id="btnFlagMode" class="btn small" aria-pressed="false">⚑ 이 부분 이상해요</button>
+        <span id="flagModeHint" class="flag-hint hidden">이상한 마디를 눌러 표시해 주세요. 다시 누르면 풀려요.</span>
+      </div>
+      <p class="muted small" style="margin-top:10px;">마디를 누르면 글자를 고칠 수 있어요.</p>
+    </div>
+    <div id="ocrThumbWrap" class="thumb-card" title="눌러서 크게 보기">
+      <img id="ocrThumb" alt="찍은 지문 사진">
+      <div class="cap">원본 사진 · 눌러서 크게 보기</div>
+    </div>
+  </div>
+  <div class="action-bar">
+    <button type="button" id="btnRetake" class="btn big">다시 찍기</button>
+    <button type="button" id="btnProceed" class="btn big primary">이대로 읽기 ▶</button>
+  </div>
+</section>
+
+<!-- ===== S4 녹음 (설계서 S4) ===== -->
+<section class="screen" id="screen-record">
+  <div class="screen-head">
+    <button type="button" id="btnRecBack" class="btn small">← 지문으로</button>
+    <h2 class="screen-title" id="recHeading">읽어 주세요</h2>
+  </div>
+
+  <div id="recPrep" class="rec-prep">
+    <div class="hint-bubble">다 읽으면 아래 버튼을 눌러요</div>
+    <div id="recFirstSeg" class="first-seg"></div>
+    <div class="muted">지문 전체를 처음부터 끝까지 이어서 읽어 주세요. (최대 5분)</div>
+    <button type="button" id="btnStartRec" class="mic-btn"><span class="mic-icon">●</span><span>시작</span></button>
+  </div>
+
+  <div id="recActive" class="rec-active hidden">
+    <div id="recTimer" class="rec-timer">00:00 / 05:00</div>
+    <div id="levelMeter" class="level-meter" aria-hidden="true"></div>
+    <div id="recSegList" class="rec-seglist"></div>
+    <button type="button" id="btnStopRec" class="btn stop-btn">다 읽었어요 ■</button>
+  </div>
+
+  <div id="recPreview" class="hidden">
+    <div class="preview-card">
+      <div class="preview-title">잘 읽었는지 들어 볼까요?</div>
+      <audio id="previewAudio" controls playsinline preload="metadata"></audio>
+      <div id="previewInfo" class="muted"></div>
+      <div id="recError" class="error-box hidden"></div>
+    </div>
+    <div class="action-bar">
+      <button type="button" id="btnRerecord" class="btn big">다시 녹음</button>
+      <button type="button" id="btnSubmitRec" class="btn big primary">제출하기</button>
+    </div>
+  </div>
+
+  <div id="countdownOverlay" class="full-overlay hidden">
+    <div id="countdownNum" class="countdown">3</div>
+  </div>
+  <div id="recSubmittingOverlay" class="full-overlay hidden">
+    <div class="progress-card">
+      <div id="recProgressText" class="progress-text">저장 중…</div>
+      <div class="progress-track"><div id="recProgressFill" class="progress-fill"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== S5 제출 완료 ===== -->
+<section class="screen" id="screen-done">
+  <div class="done-box">
+    <div class="done-check">✓</div>
+    <div class="done-title"><span id="doneStudent"></span>다 읽었어요!</div>
+    <div class="done-sub">선생님이 확인할 거예요.</div>
+    <button type="button" id="btnNextFriend" class="btn big primary" style="min-width:240px; margin-top:14px;">다음 친구</button>
+    <div id="doneCountdown" class="muted small"></div>
+  </div>
+</section>
+
+<!-- ===== 교사 모드 ===== -->
+<section class="screen" id="screen-teacher">
+  <div class="teacher-top">
+    <h2 class="screen-title" style="margin-right:auto;">읽기 확인 · 교사</h2>
+    <button type="button" id="btnTeacherExit" class="btn small">학생 모드로</button>
+  </div>
+  <div class="teacher-tabs">
+    <button type="button" class="tab-btn active" data-tab="list">검수</button>
+    <button type="button" class="tab-btn" data-tab="stats">학생 통계</button>
+    <button type="button" class="tab-btn" data-tab="settings">설정</button>
+  </div>
+
+  <div id="teacherView-list" style="margin-top:14px;">
+    <div id="listChips" class="chips"></div>
+    <div class="list-tools">
+      <select id="listStudentFilter" class="text-input" aria-label="학생 필터">
+        <option value="">전체 학생</option>
+      </select>
+      <select id="listSort" class="text-input" aria-label="정렬">
+        <option value="suspicion_desc">의심 많은 순</option>
+        <option value="submitted_asc">오래된 순</option>
+        <option value="submitted_desc">최신 순</option>
+      </select>
+      <button type="button" id="btnListRefresh" class="btn small">↻ 새로고침</button>
+    </div>
+    <div id="listUpdated" class="list-updated"></div>
+    <div id="sessionList" class="session-list"></div>
+    <div id="listEmpty" class="empty-box hidden">해당하는 세션이 없어요.</div>
+    <div id="listError" class="empty-box hidden"><div id="listErrorMsg" style="margin-bottom:10px;"></div><button type="button" id="btnListRetry" class="btn small primary-soft">다시 불러오기</button></div>
+  </div>
+
+  <div id="teacherView-stats" class="hidden" style="margin-top:14px;">
+    <div class="stats-tools">
+      <select id="statsStudentSelect" class="text-input" aria-label="학생 선택"></select>
+      <select id="statsDaysSelect" class="text-input" aria-label="기간">
+        <option value="7">최근 7일</option>
+        <option value="30" selected>최근 30일</option>
+        <option value="90">최근 90일</option>
+        <option value="3650">전체</option>
+      </select>
+      <button type="button" id="btnStatsRefresh" class="btn small">↻ 새로고침</button>
+    </div>
+    <div id="statsBody"></div>
+  </div>
+
+  <div id="teacherView-settings" class="hidden" style="margin-top:14px;">
+    <div id="teacherSettingsBody"></div>
+  </div>
+</section>
+
+<!-- ===== 세션 상세 (검수) ===== -->
+<section class="screen" id="screen-detail">
+  <div class="screen-head">
+    <button type="button" id="btnDetailBack" class="btn small">← 목록</button>
+    <h2 class="screen-title" id="detailTitle">세션</h2>
+    <span class="spacer"></span>
+    <label class="switch-row" style="margin:0;"><input type="checkbox" id="chkAutoNext"><span class="small">저장 후 다음 대기 열기</span></label>
+  </div>
+  <div id="detailSummary" class="detail-summary"></div>
+
+  <div class="detail-grid">
+    <div>
+      <div class="player-card">
+        <div class="player-row">
+          <button type="button" id="btnPlay" class="play-btn" aria-label="재생/일시정지">▶</button>
+          <span id="curTime" class="time-cur">0:00</span>
+          <span id="durTime" class="time-dur">/ 0:00</span>
+          <span class="spacer"></span>
+          <div id="speedBtns" class="speed-group">
+            <button type="button" class="speed-btn" data-speed="0.75">0.75x</button>
+            <button type="button" class="speed-btn active" data-speed="1">1x</button>
+            <button type="button" class="speed-btn" data-speed="1.25">1.25x</button>
+          </div>
+          <button type="button" id="btnBack5" class="btn small" title="5초 뒤로">↺ 5초</button>
+        </div>
+        <input id="seekBar" class="seek-bar" type="range" min="0" max="100" step="0.1" value="0" aria-label="재생 위치">
+        <div id="segBlocks" class="seg-blocks"></div>
+        <div id="audioMissing" class="audio-missing hidden">재생할 녹음이 없어요. (보관 기간이 지나 정리됐거나 데모 세션이에요.) 마디 목록으로 검수할 수 있어요.</div>
+      </div>
+
+      <div id="detailSegments" class="detail-segments"></div>
+
+      <div id="tagTray" class="tag-tray">
+        <div id="traySegLabel" class="tray-label">마디를 선택해 주세요</div>
+        <div id="tagBtns" class="tag-btns"></div>
+        <input id="tagDetailInput" class="text-input" type="text" maxlength="80" placeholder="들린 대로 메모 (선택) — 예: 보았따" autocomplete="off">
+      </div>
+
+      <div class="note-row">
+        <label class="field-label" for="detailNote">세션 메모 (선택)</label>
+        <input id="detailNote" class="text-input" type="text" maxlength="120" placeholder="예: 받침 천천히 다시 읽기" autocomplete="off">
+      </div>
+    </div>
+
+    <div>
+      <div id="detailPhotoWrap" class="photo-side hidden">
+        <img id="detailPhoto" alt="원본 지문 사진">
+        <div class="cap">원본 사진 · 눌러서 크게 보기</div>
+      </div>
+      <div id="detailPhotoMissing" class="photo-missing hidden">원본 사진이 없어요.</div>
+    </div>
+  </div>
+
+  <div id="detailBar" class="action-bar hidden">
+    <button type="button" id="btnHold" class="btn big">보류</button>
+    <button type="button" id="btnReread" class="btn big warn">재읽기 요청</button>
+    <button type="button" id="btnPass" class="btn big primary">통과 확정</button>
+    <div id="detailErrHint" class="bar-hint hidden"></div>
+  </div>
+
+  <audio id="detailAudio" preload="auto" style="display:none;"></audio>
+</section>
+
+<!-- modal -->
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div id="modalBox" class="modal" role="dialog" aria-modal="true">
+    <div id="modalTitle" class="modal-title"></div>
+    <div id="modalBody" class="modal-body"></div>
+    <div id="modalActions" class="modal-actions"></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* 리틀하비투스 읽기 확인 Phase 1 프론트엔드 — 외부 라이브러리 없음 (Vanilla JS)
+ *
+ * 서버 주소 우선순위
+ *  1) window.GAS_URL (아래에서 직접 넣을 수 있음)
+ *  2) URL 해시  #AKfy...  또는  #https://script.google.com/macros/s/.../exec
+ *     (기존 little-habitus.github.io/app/#AKfy... 패턴과 동일)
+ *  3) 설정(⚙)에서 저장한 localStorage 'rc_gas_url'
+ * API 키·시트 ID·PIN은 이 파일에 절대 넣지 않는다.
+ */
+window.GAS_URL = ""; // 예: "https://script.google.com/macros/s/AKfy.../exec" (비워 두고 설정에서 넣어도 됨)
+
+(function () {
+  'use strict';
+
+  /* ============================================================
+   * 기본 상태·상수
+   * ============================================================ */
+  var LS = { url: 'rc_gas_url', device: 'rc_device_key', mock: 'rc_mock', autoNext: 'rc_autonext', teacher: 'rc_teacher' };
+  var TAG_TYPES = ['누락', '조사 바꿈', '받침 오독', '건너뛰기', '덧붙이기', '머뭇거림'];
+  var TAG_COLOR = { '누락': '#4E7FD6', '조사 바꿈': '#8567CE', '받침 오독': '#D98428', '건너뛰기': '#D55656', '덧붙이기': '#3D9E76', '머뭇거림': '#7C7C7C' };
+  var TAG_CLASS = { '누락': 't-blue', '조사 바꿈': 't-purple', '받침 오독': 't-orange', '건너뛰기': 't-red', '덧붙이기': 't-green', '머뭇거림': 't-gray' };
+  var MAX_RECORD_SEC = 300;
+
+  var S = {
+    screen: 'init',
+    apiUrl: '',
+    deviceKey: '',
+    mock: false,
+    connected: null, // null 확인 전 | true | false
+    teacherToken: '',
+    teacherName: '',
+    teacherExpiresAt: 0,
+    students: [],
+    student: null,
+    photo: null,
+    crop: { source: null, rect: { x: 0.1, y: 0.1, w: 0.8, h: 0.8 }, drag: null, rotation: 0, viewW: 0, viewH: 0 },
+    cropOutput: null,
+    ocr: null,
+    ocrImageDataUrl: '',
+    flags: [],
+    flagMode: false,
+    rec: null,
+    doneTimer: 0,
+    toastTimer: 0,
+    teacher: {
+      tab: 'list', filter: 'PENDING', sort: 'suspicion_desc', studentFilter: '', sessions: [], counts: {}, loading: false,
+      refreshTimer: 0, statsList: [], statsStudentId: ''
+    },
+    review: null,
+    autoNext: true
+  };
+
+  function ApiError(code, message) {
+    this.name = 'ApiError';
+    this.code = code || 'ERROR';
+    this.message = message || '문제가 생겼어요.';
+  }
+  ApiError.prototype = Object.create(Error.prototype);
+  ApiError.prototype.constructor = ApiError;
+
+  /* ============================================================
+   * 기초 유틸
+   * ============================================================ */
+  function el(id) { return document.getElementById(id); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function pad2(n) { n = Number(n) || 0; return (n < 10 ? '0' : '') + n; }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.floor(Number(sec) || 0));
+    return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60);
+  }
+  function fmtTime(v) {
+    if (!v) return '';
+    var d = v instanceof Date ? v : new Date(v);
+    if (isNaN(d.getTime())) {
+      var m = String(v).match(/T(\d{2}:\d{2})/);
+      return m ? m[1] : String(v);
+    }
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtDateTime(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + fmtTime(d);
+  }
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function escAttr(str) { return esc(str).replace(/\n/g, ' '); }
+  function uuid() {
+    try { if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID(); } catch (e) {}
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+  }
+  function isoFromMs(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()) + '+09:00';
+  }
+  function statusLabel(st) {
+    st = String(st || '').toUpperCase();
+    if (st === 'PASSED') return '통과';
+    if (st === 'NEEDS_REREAD') return '다시 읽기';
+    if (st === 'HOLD') return '보류';
+    if (st === 'PENDING') return '대기';
+    return st || '';
+  }
+  var CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  function chosung(str) {
+    var out = '';
+    var s = String(str || '');
+    for (var i = 0; i < s.length; i++) {
+      var code = s.charCodeAt(i);
+      if (code >= 0xAC00 && code <= 0xD7A3) out += CHO[Math.floor((code - 0xAC00) / 588)];
+    }
+    return out;
+  }
+
+  function toast(msg, ms) {
+    var t = el('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(S.toastTimer);
+    S.toastTimer = setTimeout(function () { t.classList.add('hidden'); }, ms || 2600);
+  }
+
+  /* ============================================================
+   * 모달
+   * ============================================================ */
+  function openModal(opts) {
+    el('modalTitle').textContent = opts.title || '';
+    el('modalBody').innerHTML = opts.bodyHtml || '';
+    el('modalBox').classList.toggle('wide', !!opts.wide);
+    var actions = el('modalActions');
+    actions.innerHTML = '';
+    var close = closeModal;
+    (opts.actions || []).forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ' + (a.className || '');
+      b.textContent = a.label;
+      if (a.id) b.id = a.id;
+      b.addEventListener('click', function () {
+        var r;
+        try { r = a.onClick ? a.onClick(close) : undefined; } catch (err) { console.error(err); toast('문제가 생겼어요.'); }
+        if (r === false) return;
+        close();
+      });
+      actions.appendChild(b);
+    });
+    el('modalBackdrop').classList.remove('hidden');
+  }
+  function closeModal() {
+    el('modalBackdrop').classList.add('hidden');
+    el('modalBody').innerHTML = '';
+    el('modalActions').innerHTML = '';
+  }
+  function zoomImage(src) {
+    if (!src) return;
+    openModal({
+      title: '원본 사진',
+      wide: true,
+      bodyHtml: '<img src="' + src + '" alt="원본 사진 크게 보기">',
+      actions: [{ label: '닫기', className: 'big primary', onClick: function (c) { c(); } }]
+    });
+  }
+
+  /* ============================================================
+   * 설정(주소·기기 키·데모)
+   * ============================================================ */
+  function normalizeApiUrl(v) {
+    v = String(v == null ? '' : v).trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) {
+      var m = v.match(/^https?:\/\/script\.google\.com\/macros\/s\/([A-Za-z0-9_\-]+)(?:\/(exec|dev))?/);
+      if (m) return 'https://script.google.com/macros/s/' + m[1] + '/exec';
+      return v;
+    }
+    if (/^AKfy[A-Za-z0-9_\-]+$/.test(v)) return 'https://script.google.com/macros/s/' + v + '/exec';
+    if (/^[A-Za-z0-9_\-]{25,}$/.test(v)) return 'https://script.google.com/macros/s/' + v + '/exec';
+    return '';
+  }
+  function resolveApiUrl() {
+    var explicit = '';
+    try { explicit = String(window.GAS_URL || '').trim(); } catch (e) {}
+    if (explicit) return normalizeApiUrl(explicit);
+    var hash = String(location.hash || '').replace(/^#/, '').trim();
+    if (hash) {
+      var fromHash = normalizeApiUrl(decodeURIComponent(hash));
+      if (fromHash) return fromHash;
+    }
+    try { return normalizeApiUrl(localStorage.getItem(LS.url) || ''); } catch (e) { return ''; }
+  }
+  function loadLocalSettings() {
+    try { S.deviceKey = localStorage.getItem(LS.device) || ''; } catch (e) {}
+    try { S.mock = localStorage.getItem(LS.mock) === '1'; } catch (e) {}
+    try { S.autoNext = localStorage.getItem(LS.autoNext) !== '0'; } catch (e) {}
+    try {
+      var raw = sessionStorage.getItem(LS.teacher);
+      if (raw) {
+        var t = JSON.parse(raw);
+        if (t && t.token && t.expiresAt && Date.parse(t.expiresAt) > Date.now()) {
+          S.teacherToken = t.token;
+          S.teacherName = t.name || '선생님';
+          S.teacherExpiresAt = Date.parse(t.expiresAt);
+        } else {
+          sessionStorage.removeItem(LS.teacher);
+        }
+      }
+    } catch (e) {}
+    S.apiUrl = resolveApiUrl();
+  }
+  function clearTeacherToken() {
+    S.teacherToken = ''; S.teacherName = ''; S.teacherExpiresAt = 0;
+    try { sessionStorage.removeItem(LS.teacher); } catch (e) {}
+    updateTeacherAutoRefresh(false);
+  }
+  function setAutoNext(v) {
+    S.autoNext = !!v;
+    try { localStorage.setItem(LS.autoNext, S.autoNext ? '1' : '0'); } catch (e) {}
+    var a = el('chkAutoNext'); if (a) a.checked = S.autoNext;
+    var b = el('chkAutoNextTab'); if (b) b.checked = S.autoNext;
+  }
+  function enableMock(on) {
+    S.mock = !!on;
+    try { localStorage.setItem(LS.mock, S.mock ? '1' : '0'); } catch (e) {}
+    updateConnChipFromCache();
+  }
+  function updateConnChipFromCache() {
+    var chip = el('connChip');
+    if (S.mock) { chip.textContent = '🧪 데모 모드'; chip.className = 'conn-chip demo'; }
+    else if (!S.apiUrl) { chip.textContent = '⚪ 서버 미연결'; chip.className = 'conn-chip off'; }
+    else if (S.connected === true) { chip.textContent = '🟢 연결됨'; chip.className = 'conn-chip on'; }
+    else if (S.connected === false) { chip.textContent = '🔴 연결 실패'; chip.className = 'conn-chip err'; }
+    else { chip.textContent = '🟡 연결 확인 중…'; chip.className = 'conn-chip checking'; }
+    el('demoBar').classList.toggle('hidden', !S.mock);
+    updateHomeSetupHint();
+  }
+  function updateHomeSetupHint() {
+    var box = el('homeSetupHint');
+    if (!box) return;
+    if (S.mock) { box.classList.add('hidden'); return; }
+    if (S.apiUrl && S.connected !== false) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    if (!S.apiUrl) {
+      el('homeSetupTitle').textContent = '처음이세요? 서버 주소를 연결해 주세요';
+      el('homeSetupMsg').textContent = 'Apps Script 웹 앱을 배포한 주소를 넣으면 바로 실제로 저장돼요. 아직이라면 데모로 화면을 먼저 눌러 볼 수 있어요.';
+    } else {
+      el('homeSetupTitle').textContent = '서버에 연결하지 못했어요';
+      el('homeSetupMsg').textContent = '인터넷 연결과 웹 앱 주소·배포 설정을 확인해 주세요. 데모로 화면을 둘러볼 수도 있어요.';
+    }
+  }
+  async function refreshConnectionState(showToast) {
+    if (S.mock) { updateConnChipFromCache(); return; }
+    if (!S.apiUrl) { S.connected = null; updateConnChipFromCache(); return; }
+    updateConnChipFromCache();
+    try {
+      await postToUrl(S.apiUrl, 'ping', {}, 8000);
+      S.connected = true;
+    } catch (e) {
+      S.connected = false;
+      if (showToast) toast('서버에 연결하지 못했어요: ' + (e.message || ''));
+    }
+    updateConnChipFromCache();
+  }
+
+  /* ============================================================
+   * API 통신 (POST text/plain → Apps Script /exec)
+   * ============================================================ */
+  function postToUrl(url, action, payload, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 60000);
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, payload: payload || {} }),
+        redirect: 'follow',
+        signal: ctrl.signal
+      }).then(function (res) {
+        return res.text().then(function (text) { return { status: res.status, text: text }; });
+      }).then(function (r) {
+        clearTimeout(timer);
+        var json;
+        try { json = JSON.parse(r.text); }
+        catch (e) { reject(new ApiError('BAD_RESPONSE', '서버 응답을 읽지 못했어요. (HTTP ' + r.status + ') 웹 앱 주소가 /exec 인지 확인해 주세요.')); return; }
+        if (!json || json.ok !== true) {
+          var er = (json && json.error) || {};
+          reject(new ApiError(er.code || 'ERROR', er.message || '요청을 처리하지 못했어요.'));
+          return;
+        }
+        resolve(json.data || {});
+      }).catch(function (err) {
+        clearTimeout(timer);
+        if (err && err.name === 'ApiError') { reject(err); return; }
+        if (err && err.name === 'AbortError') { reject(new ApiError('TIMEOUT', '서버 응답이 늦어요. 잠시 후 다시 시도해 주세요.')); return; }
+        reject(new ApiError('NETWORK', '서버에 연결하지 못했어요. 인터넷 연결과 웹 앱 배포 설정을 확인해 주세요.'));
+      });
+    });
+  }
+  async function api(action, payload, opts) {
+    opts = opts || {};
+    if (S.mock) return mockApi(action, payload || {});
+    if (!S.apiUrl) throw new ApiError('NO_URL', '서버 주소가 아직 설정되지 않았어요. 설정(⚙)에서 Apps Script 웹 앱 주소를 넣어 주세요.');
+    var p = Object.assign({}, payload || {});
+    if (p.deviceKey === undefined) p.deviceKey = S.deviceKey || '';
+    return postToUrl(S.apiUrl, action, p, opts.timeoutMs || 60000);
+  }
+
+  /* ============================================================
+   * 화면 전환
+   * ============================================================ */
+  function showScreen(name) {
+    if (S.screen === 'record' && name !== 'record') stopMicQuietly();
+    if (S.screen === 'detail' && name !== 'detail') cleanupReviewAudio();
+    $$('.screen').forEach(function (s) { s.classList.remove('active'); });
+    var sec = el('screen-' + name);
+    if (sec) sec.classList.add('active');
+    S.screen = name;
+    updateTeacherAutoRefresh(name === 'teacher' && S.teacher.tab === 'list');
+    window.scrollTo(0, 0);
+  }
+
+  /* ============================================================
+   * 설정 모달
+   * ============================================================ */
+  function openSettingsModal() {
+    var body =
+      '<p class="muted small">Apps Script 웹 앱을 배포하고 나온 주소(/exec) 또는 배포 ID를 넣어 주세요. 주소 끝에 <code>#AKfy…</code> 형태로 붙여도 바로 연결돼요.</p>' +
+      '<label class="field-label" for="setGasUrl">Apps Script 웹 앱 주소 또는 배포 ID</label>' +
+      '<input id="setGasUrl" class="text-input" type="text" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/AKfy…/exec 또는 AKfy…" value="' + escAttr(S.apiUrl || '') + '">' +
+      '<label class="field-label" for="setDeviceKey">기기 키 (스크립트 속성 DEVICE_KEY — 비워 두면 검사 안 함)</label>' +
+      '<input id="setDeviceKey" class="text-input" type="text" autocomplete="off" placeholder="DEVICE_KEY 값" value="' + escAttr(S.deviceKey || '') + '">' +
+      '<label class="switch-row"><input type="checkbox" id="setMock" ' + (S.mock ? 'checked' : '') + '><span>데모(연습) 모드 — 실제 서버에 저장하지 않고 화면만 연습</span></label>' +
+      '<p id="setTestResult" class="small"></p>';
+    openModal({
+      title: '연결 설정',
+      bodyHtml: body,
+      wide: true,
+      actions: [
+        { label: '닫기', className: 'big', onClick: function (c) { c(); } },
+        { label: '연결 테스트', className: 'big', onClick: function () { testSettingsConnection(); return false; } },
+        { label: '저장', className: 'primary big', onClick: function (c) { if (saveSettingsFromModal() !== false) c(); } }
+      ]
+    });
+    setTimeout(function () {
+      var urlInp = el('setGasUrl');
+      if (!urlInp) return;
+      urlInp.addEventListener('input', function () {
+        // 실제 주소가 들어오면 데모 체크를 자동으로 풀어 실제 연결과 데모가 섞이지 않게 한다
+        if (urlInp.value.trim()) { var m = el('setMock'); if (m) m.checked = false; }
+      });
+    }, 30);
+  }
+  async function testSettingsConnection() {
+    var out = el('setTestResult');
+    var url = normalizeApiUrl(el('setGasUrl').value);
+    if (!url) {
+      out.className = 'small error-text';
+      out.textContent = '주소를 알아볼 수 없어요. /exec 주소나 AKfy… 배포 ID를 넣어 주세요.';
+      return;
+    }
+    out.className = 'small';
+    out.textContent = '연결을 확인하는 중…';
+    try {
+      var t0 = Date.now();
+      var res = await postToUrl(url, 'ping', {}, 8000);
+      out.className = 'small ok-text';
+      out.textContent = '✅ 연결됐어요! (응답 ' + (Date.now() - t0) + 'ms · 서버 시각 ' + ((res && res.time) || '') + ')';
+    } catch (err) {
+      out.className = 'small error-text';
+      out.textContent = '❌ 연결하지 못했어요: ' + (err.message || err);
+    }
+  }
+  function saveSettingsFromModal() {
+    var rawUrl = el('setGasUrl').value;
+    var url = normalizeApiUrl(rawUrl);
+    if (String(rawUrl).trim() && !url) {
+      toast('주소를 알아볼 수 없어요. /exec 주소나 AKfy… 배포 ID를 넣어 주세요.');
+      return false;
+    }
+    S.deviceKey = String(el('setDeviceKey').value || '').trim();
+    try { localStorage.setItem(LS.device, S.deviceKey); } catch (e) {}
+    S.apiUrl = url;
+    try {
+      if (url) localStorage.setItem(LS.url, url);
+      else localStorage.removeItem(LS.url);
+    } catch (e) {}
+    if (url && location.hash) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    S.mock = !!el('setMock').checked;
+    try { localStorage.setItem(LS.mock, S.mock ? '1' : '0'); } catch (e) {}
+    S.connected = null;
+    updateConnChipFromCache();
+    toast('설정을 저장했어요.');
+    if (!S.mock && S.apiUrl) refreshConnectionState(true);
+    return true;
+  }
+
+  /* ============================================================
+   * 학생 흐름 — S1 이름 선택
+   * ============================================================ */
+  function goHomeAndReset() {
+    clearInterval(S.doneTimer); S.doneTimer = 0;
+    cleanupRec();
+    revokePhotoUrl();
+    S.student = null; S.photo = null; S.crop = { source: null, rect: { x: 0.1, y: 0.1, w: 0.8, h: 0.8 }, drag: null, rotation: 0, viewW: 0, viewH: 0 };
+    S.cropOutput = null; S.ocr = null; S.ocrImageDataUrl = ''; S.flags = []; S.flagMode = false;
+    showScreen('home');
+    updateHomeSetupHint();
+  }
+  function startStudentFlow() {
+    if (S.mock || S.apiUrl) { openStudentSelect(); return; }
+    openModal({
+      title: '서버 주소가 아직 없어요',
+      bodyHtml: '<p>실제로 저장하려면 Apps Script 웹 앱 주소가 필요해요. 지금은 데모로 화면을 먼저 눌러 볼 수 있어요.</p>',
+      actions: [
+        { label: '닫기', className: 'big', onClick: function (c) { c(); } },
+        { label: '연결 설정', className: 'big', onClick: function (c) { c(); openSettingsModal(); } },
+        { label: '데모로 둘러보기', className: 'primary big', onClick: function (c) { c(); enableMock(true); openStudentSelect(); } }
+      ]
+    });
+  }
+  async function openStudentSelect() {
+    showScreen('students');
+    el('studentSearch').value = '';
+    el('studentLoadError').classList.add('hidden');
+    el('studentEmpty').classList.add('hidden');
+    el('studentGrid').classList.remove('hidden');
+    el('studentGrid').innerHTML = '<div class="loading-line" style="grid-column:1/-1;">친구 목록을 불러오는 중…</div>';
+    try {
+      var data = await api('getStudents', {}, { timeoutMs: 20000 });
+      S.students = (data && data.students) || [];
+      renderStudents();
+    } catch (err) {
+      el('studentGrid').classList.add('hidden');
+      el('studentLoadError').classList.remove('hidden');
+      el('studentLoadErrorMsg').textContent = err.message || '목록을 불러오지 못했어요.';
+    }
+  }
+  function renderStudents() {
+    var q = (el('studentSearch').value || '').trim();
+    var qc = q.replace(/\s+/g, '');
+    var consonantOnly = /^[ㄱ-ㅎ]+$/.test(qc);
+    var list = S.students.filter(function (st) {
+      if (!qc) return true;
+      var name = String(st.name || '').replace(/\s+/g, '');
+      var label = String(st.shortLabel || '').replace(/\s+/g, '');
+      if (name.indexOf(qc) !== -1 || label.indexOf(qc) !== -1) return true;
+      if (consonantOnly) {
+        return chosung(name).indexOf(qc) !== -1 || chosung(label).indexOf(qc) !== -1;
+      }
+      return false;
+    });
+    var grid = el('studentGrid');
+    if (!list.length) {
+      grid.classList.add('hidden');
+      el('studentEmpty').classList.remove('hidden');
+      return;
+    }
+    el('studentEmpty').classList.add('hidden');
+    grid.classList.remove('hidden');
+    grid.innerHTML = '';
+    list.forEach(function (st) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'student-card';
+      var recent = st.lastSessionAt && (Date.now() - Date.parse(st.lastSessionAt) < 14 * 24 * 3600 * 1000);
+      btn.innerHTML = '<div class="student-name"></div><div class="student-sub"></div>' +
+        (recent ? '<span class="recent-dot">최근</span>' : '') +
+        (st.rereadPending ? '<span class="reread-dot">다시 읽을 부분</span>' : '');
+      btn.querySelector('.student-name').textContent = st.name || st.shortLabel || st.studentId;
+      btn.querySelector('.student-sub').textContent = [st.grade || '', (st.shortLabel && st.shortLabel !== st.name) ? st.shortLabel : ''].filter(Boolean).join(' · ');
+      btn.addEventListener('click', function () { selectStudent(st); });
+      grid.appendChild(btn);
+    });
+  }
+  function selectStudent(st) {
+    S.student = st;
+    revokePhotoUrl();
+    S.photo = null; S.ocr = null; S.ocrImageDataUrl = ''; S.flags = []; S.flagMode = false; S.cropOutput = null;
+    el('photoWho').textContent = (st.name || '') + (st.grade ? ' · ' + st.grade : '');
+    showScreen('photo');
+  }
+
+  /* ============================================================
+   * S2 사진 촬영 → 크롭
+   * ============================================================ */
+  function revokePhotoUrl() {
+    if (S.photo && S.photo.url) { try { URL.revokeObjectURL(S.photo.url); } catch (e) {} }
+  }
+  function handlePhotoFile(input) {
+    var file = input.files && input.files[0];
+    try { input.value = ''; } catch (e) {}
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) { toast('사진 파일을 골라 주세요.'); return; }
+    if (file.size > 25 * 1024 * 1024) { toast('사진이 너무 커요. 다시 찍어 주세요.'); return; }
+    var url = URL.createObjectURL(file);
+    revokePhotoUrl();
+    S.photo = { url: url, name: file.name || '' };
+    enterCrop();
+  }
+  function enterCrop() {
+    showScreen('crop');
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      S.crop.source = c;
+      S.crop.rect = { x: 0.1, y: 0.1, w: 0.8, h: 0.8 };
+      S.crop.rotation = 0;
+      S.crop.drag = null;
+      drawCropView();
+    };
+    img.onerror = function () { toast('사진을 읽지 못했어요. 다시 찍어 주세요.'); showScreen('photo'); };
+    img.src = S.photo.url;
+  }
+  function drawCropView() {
+    var src = S.crop.source;
+    if (!src) return;
+    var wrapParent = el('cropWrap').parentElement;
+    var maxW = Math.min((wrapParent ? wrapParent.clientWidth : 900) - 8, 980);
+    var w = Math.max(260, maxW);
+    var h = Math.round(w * src.height / src.width);
+    var cv = el('cropCanvas');
+    cv.width = w; cv.height = h;
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    cv.getContext('2d').drawImage(src, 0, 0, w, h);
+    var ov = el('cropOverlay');
+    ov.style.width = w + 'px'; ov.style.height = h + 'px';
+    S.crop.viewW = w; S.crop.viewH = h;
+    positionCropBox();
+  }
+  function positionCropBox() {
+    var r = S.crop.rect;
+    var box = el('cropBox');
+    box.style.left = (r.x * 100) + '%';
+    box.style.top = (r.y * 100) + '%';
+    box.style.width = (r.w * 100) + '%';
+    box.style.height = (r.h * 100) + '%';
+  }
+  function rotateCrop() {
+    var src = S.crop.source;
+    if (!src) return;
+    var c = document.createElement('canvas');
+    c.width = src.height; c.height = src.width;
+    var ctx = c.getContext('2d');
+    ctx.translate(c.width, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(src, 0, 0);
+    S.crop.source = c;
+    S.crop.rect = { x: 0.1, y: 0.1, w: 0.8, h: 0.8 };
+    S.crop.rotation = (S.crop.rotation + 90) % 360;
+    drawCropView();
+  }
+  function exportCroppedImage() {
+    var src = S.crop.source; var r = S.crop.rect;
+    var sx = Math.round(r.x * src.width), sy = Math.round(r.y * src.height);
+    var sw = Math.max(1, Math.round(r.w * src.width)), sh = Math.max(1, Math.round(r.h * src.height));
+    var scale = Math.min(1, 1600 / Math.max(sw, sh));
+    var cw = Math.max(1, Math.round(sw * scale)), ch = Math.max(1, Math.round(sh * scale));
+    var out = document.createElement('canvas');
+    out.width = cw; out.height = ch;
+    var ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
+    var dataUrl = out.toDataURL('image/jpeg', 0.8);
+    var idx = dataUrl.indexOf(',');
+    return { dataUrl: dataUrl, base64: idx === -1 ? '' : dataUrl.slice(idx + 1), width: cw, height: ch };
+  }
+  function proceedFromCrop(useAll) {
+    if (!S.crop.source) return;
+    if (useAll) { S.crop.rect = { x: 0, y: 0, w: 1, h: 1 }; positionCropBox(); }
+    S.cropOutput = exportCroppedImage();
+    startOcr(S.cropOutput);
+  }
+  async function startOcr(exp) {
+    el('ocrLoading').classList.remove('hidden');
+    try {
+      var data = await api('ocrPassage', {
+        imageBase64: exp.base64,
+        mimeType: 'image/jpeg',
+        studentId: S.student ? S.student.studentId : '',
+        gradeHint: S.student ? (S.student.grade || '') : '',
+        clientRequestId: uuid()
+      }, { timeoutMs: 120000 });
+      el('ocrLoading').classList.add('hidden');
+      S.ocr = data;
+      S.ocrImageDataUrl = exp.dataUrl;
+      S.flags = [];
+      S.flagMode = false;
+      enterConfirm(true);
+    } catch (err) {
+      el('ocrLoading').classList.add('hidden');
+      openModal({
+        title: '글자를 읽지 못했어요',
+        bodyHtml: '<p>' + esc(err.message || '사진을 다시 찍어 볼까요?') + '</p>',
+        actions: [
+          { label: '다시 찍기', className: 'primary big', onClick: function (c) { c(); showScreen('photo'); } },
+          { label: '이 사진으로 다시 시도', className: 'big', onClick: function (c) { c(); startOcr(exp); } }
+        ]
+      });
+    }
+  }
+
+  /* ============================================================
+   * S3 글자·마디 확인
+   * ============================================================ */
+  function enterConfirm(firstTime) {
+    showScreen('confirm');
+    renderConfirm();
+    if (firstTime && S.ocr && (S.ocr.needsRetake || !S.ocr.segments || !S.ocr.segments.length)) {
+      var w = (S.ocr.warnings && S.ocr.warnings.length) ? S.ocr.warnings : ['사진이 흐리거나 글자가 잘려 보여요.'];
+      openModal({
+        title: '다시 찍어 볼까요?',
+        bodyHtml: '<ul class="warn-list">' + w.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          '<p class="muted small">그래도 이 사진으로 계속할 수 있어요. 마디를 눌러 글자를 직접 고칠 수 있어요.</p>',
+        actions: [
+          { label: '다시 찍기', className: 'primary big', onClick: function (c) { c(); showScreen('photo'); } },
+          { label: '그래도 계속', className: 'big', onClick: function (c) { c(); } }
+        ]
+      });
+    }
+  }
+  function renderConfirm() {
+    var ocr = S.ocr;
+    if (!ocr) return;
+    var wEl = el('ocrWarnings');
+    var warns = (ocr.warnings || []).slice();
+    if (warns.length) {
+      wEl.classList.remove('hidden');
+      wEl.innerHTML = warns.map(function (w) { return '<div class="warn-line">⚠ ' + esc(w) + '</div>'; }).join('');
+    } else {
+      wEl.classList.add('hidden');
+      wEl.innerHTML = '';
+    }
+    el('ocrThumb').src = S.ocrImageDataUrl || '';
+    el('confirmMeta').textContent = '지문 제목: ' + (ocr.title || '') +
+      (ocr.confidence != null ? ' · 인식 신뢰도 ' + Math.round(Number(ocr.confidence) * 100) + '%' : '');
+    var ul = el('segmentList');
+    ul.innerHTML = '';
+    (ocr.segments || []).forEach(function (seg, idx) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seg-item' + (S.flags.indexOf(seg.no) !== -1 ? ' flagged' : '');
+      btn.dataset.no = String(seg.no);
+      btn.innerHTML = '<span class="no">' + esc(seg.no) + '</span><span class="seg-text"></span>' +
+        (S.flags.indexOf(seg.no) !== -1 ? '<span class="flag-dot" title="이 부분이 이상해요">●</span>' : '');
+      btn.querySelector('.seg-text').textContent = seg.text;
+      btn.addEventListener('click', function () { onSegmentTap(idx); });
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+    el('btnFlagMode').classList.toggle('active', S.flagMode);
+    el('btnFlagMode').setAttribute('aria-pressed', S.flagMode ? 'true' : 'false');
+    el('btnFlagMode').textContent = S.flagMode ? '⚑ 표시하는 중 (끄기)' : '⚑ 이 부분 이상해요';
+    el('flagModeHint').classList.toggle('hidden', !S.flagMode);
+  }
+  function onSegmentTap(idx) {
+    var seg = S.ocr && S.ocr.segments ? S.ocr.segments[idx] : null;
+    if (!seg) return;
+    if (S.flagMode) {
+      var i = S.flags.indexOf(seg.no);
+      if (i === -1) S.flags.push(seg.no); else S.flags.splice(i, 1);
+      renderConfirm();
+      return;
+    }
+    openSegmentEdit(idx);
+  }
+  function openSegmentEdit(idx) {
+    var seg = S.ocr.segments[idx];
+    if (!seg) return;
+    openModal({
+      title: '마디 ' + seg.no + ' 고치기',
+      bodyHtml: '<p class="muted small">글자가 잘못 읽혔으면 이 마디만 고칠 수 있어요.</p>' +
+        '<input id="segEditInput" class="text-input big" maxlength="60" value="' + escAttr(seg.text) + '">',
+      actions: [
+        { label: '취소', className: 'big', onClick: function (c) { c(); } },
+        { label: '저장', className: 'primary big', onClick: function (c) {
+            var inp = el('segEditInput');
+            var val = String(inp ? inp.value : '').replace(/\s+/g, ' ').trim();
+            if (!val) { toast('마디 글자를 넣어 주세요.'); return false; }
+            seg.text = val;
+            var sid = seg.sentenceId;
+            var sibs = S.ocr.segments.filter(function (s) { return s.sentenceId === sid; });
+            var stext = sibs.map(function (s) { return s.text; }).join(' ');
+            sibs.forEach(function (s) { s.sentenceText = stext; });
+            if (Array.isArray(S.ocr.sentences)) {
+              S.ocr.sentences.forEach(function (sen) {
+                if (sen.sentenceId === sid) {
+                  sen.text = stext;
+                  sen.segmentNos = sibs.map(function (s) { return s.no; });
+                }
+              });
+            }
+            S.ocr.fullText = S.ocr.segments.map(function (s) { return s.text; }).join(' / ');
+            c();
+            renderConfirm();
+          } }
+      ]
+    });
+    setTimeout(function () {
+      var inp = el('segEditInput');
+      if (!inp) return;
+      inp.focus();
+      try { inp.select(); } catch (e) {}
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          var saveBtn = el('modalActions') ? el('modalActions').querySelector('.btn.primary') : null;
+          if (saveBtn) saveBtn.click();
+        }
+      });
+    }, 60);
+  }
+
+  /* ============================================================
+   * S4 녹음
+   * ============================================================ */
+  function newRecState() {
+    return {
+      state: 'prep', stream: null, mediaRecorder: null, chunks: [], blob: null, blobUrl: '', blobType: '',
+      durationSec: 0, mimeType: '', clientRequestId: '', analyser: null, levelBuf: null, audioCtx: null,
+      rafId: 0, timerId: 0, startMs: 0, submitting: false, level: 0
+    };
+  }
+  function stopStreamTracks() {
+    if (S.rec && S.rec.stream) {
+      try { S.rec.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      S.rec.stream = null;
+    }
+  }
+  function stopMicQuietly() {
+    if (!S.rec) return;
+    clearInterval(S.rec.timerId); S.rec.timerId = 0;
+    if (S.rec.rafId) { try { cancelAnimationFrame(S.rec.rafId); } catch (e) {} S.rec.rafId = 0; }
+    try {
+      if (S.rec.mediaRecorder && S.rec.mediaRecorder.state && S.rec.mediaRecorder.state !== 'inactive') {
+        S.rec.mediaRecorder.onstop = null;
+        S.rec.mediaRecorder.stop();
+      }
+    } catch (e) {}
+    stopStreamTracks();
+    if (S.rec.audioCtx) { try { S.rec.audioCtx.close(); } catch (e) {} S.rec.audioCtx = null; }
+    S.rec.analyser = null;
+    var co = el('countdownOverlay'); if (co) co.classList.add('hidden');
+    var so = el('recSubmittingOverlay'); if (so) so.classList.add('hidden');
+  }
+  function discardBlob() {
+    if (!S.rec) return;
+    if (S.rec.blobUrl) { try { URL.revokeObjectURL(S.rec.blobUrl); } catch (e) {} }
+    S.rec.blobUrl = ''; S.rec.blob = null; S.rec.blobType = ''; S.rec.chunks = [];
+    var pa = el('previewAudio');
+    if (pa) { try { pa.pause(); } catch (e) {} pa.removeAttribute('src'); try { pa.load(); } catch (e) {} }
+  }
+  function cleanupRec() {
+    stopMicQuietly();
+    discardBlob();
+    if (S.rec) S.rec.state = 'idle';
+  }
+  function enterRecord() {
+    if (S.rec) { stopMicQuietly(); discardBlob(); }
+    S.rec = newRecState();
+    showScreen('record');
+    el('recHeading').textContent = (S.student ? S.student.name : '') + ' · ' + (S.ocr.title || '지문');
+    el('recFirstSeg').textContent = (S.ocr.segments && S.ocr.segments[0]) ? S.ocr.segments[0].text : '';
+    renderRecSegmentList();
+    el('recError').classList.add('hidden');
+    el('btnSubmitRec').textContent = '제출하기';
+    setRecordView('prep');
+  }
+  function setRecordView(view) {
+    if (S.rec) S.rec.state = view;
+    el('recPrep').classList.toggle('hidden', view !== 'prep');
+    el('recActive').classList.toggle('hidden', view !== 'active');
+    el('recPreview').classList.toggle('hidden', view !== 'preview');
+    el('btnRecBack').classList.toggle('hidden', view === 'active');
+    if (view === 'prep') el('recTimer').textContent = '00:00 / ' + fmtClock(MAX_RECORD_SEC);
+  }
+  function renderRecSegmentList() {
+    var box = el('recSegList');
+    box.innerHTML = '';
+    (S.ocr.segments || []).forEach(function (seg) {
+      var d = document.createElement('div');
+      d.className = 'rec-seg';
+      var no = document.createElement('span'); no.className = 'no'; no.textContent = String(seg.no);
+      var tx = document.createElement('span'); tx.textContent = seg.text;
+      d.appendChild(no); d.appendChild(tx);
+      box.appendChild(d);
+    });
+  }
+  function describeMicError(err) {
+    var n = err && err.name ? err.name : '';
+    if (n === 'NotAllowedError' || n === 'SecurityError') return '브라우저에서 마이크 권한이 거부됐어요. 주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꿔 주세요.';
+    if (n === 'NotFoundError' || n === 'DevicesNotFoundError') return '마이크를 찾지 못했어요. 태블릿에 마이크가 있는지 확인해 주세요.';
+    if (n === 'NotReadableError') return '다른 앱이 마이크를 쓰고 있어요. 그 앱을 닫고 다시 시도해 주세요.';
+    return '브라우저가 마이크를 열지 못했어요.';
+  }
+  function pickRecorderMime() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (var i = 0; i < list.length; i++) {
+      try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+    }
+    return '';
+  }
+  function beep(freq, dur) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!S.beepCtx) S.beepCtx = new AC();
+      var ctx = S.beepCtx;
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.frequency.value = freq;
+      o.type = 'sine';
+      g.gain.value = 0.12;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + (dur || 0.08));
+    } catch (e) {}
+  }
+  async function startCountdownAndRecord() {
+    if (!S.rec) return;
+    if (S.rec.submitting) return;
+    if (S.rec.state === 'active') return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      openModal({
+        title: '녹음을 할 수 없어요',
+        bodyHtml: '<p>이 브라우저에서는 녹음을 지원하지 않아요. Chrome 최신 버전으로 열어 주세요.</p>',
+        actions: [{ label: '확인', className: 'primary big', onClick: function (c) { c(); } }]
+      });
+      return;
+    }
+    discardBlob();
+    var stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (err) {
+      openModal({
+        title: '마이크를 켤 수 없어요',
+        bodyHtml: '<p>' + esc(describeMicError(err)) + '</p>',
+        actions: [
+          { label: '닫기', className: 'big', onClick: function (c) { c(); } },
+          { label: '다시 시도', className: 'primary big', onClick: function (c) { c(); startCountdownAndRecord(); } }
+        ]
+      });
+      return;
+    }
+    if (!S.rec || S.screen !== 'record') { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+    S.rec.stream = stream;
+    S.rec.mimeType = pickRecorderMime();
+    setupLevelMeter(stream);
+    // 3·2·1 카운트다운
+    var overlay = el('countdownOverlay');
+    overlay.classList.remove('hidden');
+    for (var n = 3; n >= 1; n--) {
+      if (S.screen !== 'record' || !S.rec || S.rec.stream !== stream) { overlay.classList.add('hidden'); return; }
+      el('countdownNum').textContent = String(n);
+      beep(n === 1 ? 880 : 660, 0.08);
+      await sleep(700);
+    }
+    el('countdownNum').textContent = '시작!';
+    beep(990, 0.16);
+    await sleep(380);
+    overlay.classList.add('hidden');
+    if (S.screen !== 'record' || !S.rec || S.rec.stream !== stream) return;
+    beginRecorder();
+  }
+  function setupLevelMeter(stream) {
+    var meter = el('levelMeter');
+    meter.innerHTML = '';
+    for (var i = 0; i < 16; i++) {
+      var b = document.createElement('div');
+      b.className = 'level-bar';
+      meter.appendChild(b);
+    }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      S.rec.audioCtx = new AC();
+      var src = S.rec.audioCtx.createMediaStreamSource(stream);
+      var analyser = S.rec.audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      src.connect(analyser);
+      S.rec.analyser = analyser;
+      S.rec.levelBuf = new Uint8Array(analyser.fftSize);
+    } catch (e) { S.rec.analyser = null; }
+  }
+  function startLevelLoop() {
+    stopLevelLoop();
+    var bars = $$('#levelMeter .level-bar');
+    var loop = function () {
+      if (!S.rec) return;
+      S.rec.rafId = requestAnimationFrame(loop);
+      if (!S.rec.analyser || !S.rec.levelBuf) return;
+      S.rec.analyser.getByteTimeDomainData(S.rec.levelBuf);
+      var sum = 0;
+      for (var i = 0; i < S.rec.levelBuf.length; i++) {
+        var v = (S.rec.levelBuf[i] - 128) / 128;
+        sum += v * v;
+      }
+      var rms = Math.sqrt(sum / S.rec.levelBuf.length);
+      S.rec.level = rms;
+      var level = clamp((rms - 0.01) * 6, 0, 1);
+      for (var j = 0; j < bars.length; j++) {
+        var pattern = 0.55 + 0.45 * Math.sin((j / Math.max(1, bars.length - 1)) * Math.PI);
+        var pct = Math.round(Math.max(8, Math.min(100, level * 100 * (0.45 + pattern))));
+        bars[j].style.height = pct + '%';
+        bars[j].classList.toggle('on', level > 0.06);
+      }
+    };
+    loop();
+  }
+  function stopLevelLoop() {
+    if (S.rec && S.rec.rafId) {
+      try { cancelAnimationFrame(S.rec.rafId); } catch (e) {}
+      S.rec.rafId = 0;
+    }
+  }
+  function beginRecorder() {
+    try {
+      var mr;
+      if (S.rec.mimeType) mr = new MediaRecorder(S.rec.stream, { mimeType: S.rec.mimeType });
+      else mr = new MediaRecorder(S.rec.stream);
+      S.rec.mediaRecorder = mr;
+      S.rec.chunks = [];
+      mr.ondataavailable = function (e) { if (e.data && e.data.size > 0) S.rec.chunks.push(e.data); };
+      mr.onstop = function () { finalizeRecording(); };
+      mr.onerror = function () { toast('녹음 중 문제가 생겼어요. 다시 녹음해 주세요.'); };
+      mr.start(250);
+    } catch (err) {
+      stopMicQuietly();
+      openModal({
+        title: '녹음을 시작하지 못했어요',
+        bodyHtml: '<p>' + esc(err && err.message ? err.message : '브라우저가 녹음을 지원하지 않아요.') + '</p>',
+        actions: [{ label: '확인', className: 'primary big', onClick: function (c) { c(); } }]
+      });
+      setRecordView('prep');
+      return;
+    }
+    S.rec.startMs = Date.now();
+    S.rec.durationSec = 0;
+    S.rec.clientRequestId = uuid();
+    setRecordView('active');
+    startRecTimer();
+    startLevelLoop();
+  }
+  function startRecTimer() {
+    clearInterval(S.rec.timerId);
+    var tick = function () {
+      if (!S.rec) return;
+      var elapsed = S.rec.state === 'active' ? (Date.now() - S.rec.startMs) / 1000 : S.rec.durationSec;
+      el('recTimer').textContent = fmtClock(elapsed) + ' / ' + fmtClock(MAX_RECORD_SEC);
+      if (S.rec.state === 'active' && elapsed >= MAX_RECORD_SEC) stopRecordingByButton();
+    };
+    S.rec.timerId = setInterval(tick, 200);
+    tick();
+  }
+  function stopRecordingByButton() {
+    if (!S.rec) return;
+    var mr = S.rec.mediaRecorder;
+    if (!mr) return;
+    if (mr.state === 'recording' || mr.state === 'paused') {
+      S.rec.durationSec = (Date.now() - S.rec.startMs) / 1000;
+      try { mr.stop(); } catch (e) {}
+    }
+  }
+  function finalizeRecording() {
+    if (!S.rec) return;
+    clearInterval(S.rec.timerId); S.rec.timerId = 0;
+    stopLevelLoop();
+    stopStreamTracks();
+    if (S.rec.audioCtx) { try { S.rec.audioCtx.close(); } catch (e) {} S.rec.audioCtx = null; }
+    var type = (S.rec.mediaRecorder && S.rec.mediaRecorder.mimeType) || S.rec.mimeType || 'audio/webm';
+    var blob = new Blob(S.rec.chunks, { type: type });
+    S.rec.chunks = [];
+    if (!(S.rec.durationSec > 0)) S.rec.durationSec = (Date.now() - S.rec.startMs) / 1000;
+    if (S.rec.durationSec < 0.3 || !blob.size) {
+      toast('녹음이 너무 짧아요. 다시 녹음해 주세요.');
+      setRecordView('prep');
+      return;
+    }
+    S.rec.blob = blob;
+    S.rec.blobType = type;
+    if (S.rec.blobUrl) { try { URL.revokeObjectURL(S.rec.blobUrl); } catch (e) {} }
+    S.rec.blobUrl = URL.createObjectURL(blob);
+    var pa = el('previewAudio');
+    pa.src = S.rec.blobUrl;
+    el('previewInfo').textContent = '녹음 길이 ' + fmtClock(S.rec.durationSec);
+    el('recError').classList.add('hidden');
+    el('btnSubmitRec').textContent = '제출하기';
+    setRecordView('preview');
+  }
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var s = String(fr.result || '');
+        var i = s.indexOf(',');
+        resolve(i === -1 ? s : s.slice(i + 1));
+      };
+      fr.onerror = function () { reject(fr.error || new Error('파일을 읽지 못했어요.')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  function base64ToBlob(b64, mime) {
+    var bin = atob(String(b64 || ''));
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime || 'application/octet-stream' });
+  }
+  function setProgress(pct, text) {
+    el('recProgressText').textContent = text;
+    el('recProgressFill').style.width = clamp(pct, 0, 100) + '%';
+  }
+  function showRecError(msg) {
+    var box = el('recError');
+    box.textContent = msg;
+    box.classList.remove('hidden');
+  }
+  async function submitRecording() {
+    if (!S.rec || S.rec.submitting) return;
+    if (!S.rec.blob) { toast('녹음이 없어요. 다시 녹음해 주세요.'); return; }
+    S.rec.submitting = true;
+    el('recSubmittingOverlay').classList.remove('hidden');
+    setProgress(4, '녹음을 준비하는 중…');
+    var base64;
+    try {
+      base64 = await blobToBase64(S.rec.blob);
+    } catch (e) {
+      el('recSubmittingOverlay').classList.add('hidden');
+      S.rec.submitting = false;
+      showRecError('녹음 파일을 읽지 못했어요. 다시 녹음해 주세요.');
+      return;
+    }
+    var payload = {
+      studentId: S.student.studentId,
+      passageId: S.ocr.passageId,
+      segments: (S.ocr.segments || []).map(function (s) { return { no: s.no, sentenceId: s.sentenceId, sentenceText: s.sentenceText, text: s.text }; }),
+      studentFlags: S.flags.slice(),
+      durationSec: Math.round(S.rec.durationSec * 10) / 10,
+      audioBase64: base64,
+      audioMime: S.rec.blobType || 'audio/webm',
+      clientRequestId: S.rec.clientRequestId || (S.rec.clientRequestId = uuid()),
+      parentSessionId: null
+    };
+    setProgress(30, '녹음을 올리는 중…');
+    var lastErr = null;
+    var attempt = 0;
+    while (attempt < 2) {
+      attempt++;
+      try {
+        var res = await api('saveRecording', payload, { timeoutMs: 180000 });
+        setProgress(100, '저장 완료!');
+        await sleep(280);
+        el('recSubmittingOverlay').classList.add('hidden');
+        S.rec.submitting = false;
+        onRecordingSaved(res);
+        return;
+      } catch (err) {
+        lastErr = err;
+        if (err && ['INVALID_INPUT', 'NOT_FOUND', 'FILE_TOO_LARGE', 'FORBIDDEN'].indexOf(err.code) !== -1) break;
+        if (attempt < 2) {
+          setProgress(55, '다시 시도하는 중…');
+          await sleep(900);
+        }
+      }
+    }
+    el('recSubmittingOverlay').classList.add('hidden');
+    S.rec.submitting = false;
+    showRecError((lastErr && lastErr.message) ? lastErr.message : '저장하지 못했어요. 인터넷 연결을 확인하고 다시 제출해 주세요.');
+    el('btnSubmitRec').textContent = '다시 제출';
+  }
+  function onRecordingSaved(res) {
+    cleanupRec();
+    var name = S.student ? S.student.name : '';
+    el('doneStudent').textContent = name ? name + '님, ' : '';
+    showScreen('done');
+    startDoneCountdown();
+  }
+  function startDoneCountdown() {
+    clearInterval(S.doneTimer);
+    var left = 8;
+    el('doneCountdown').textContent = left + '초 뒤에 처음 화면으로 돌아가요';
+    S.doneTimer = setInterval(function () {
+      left--;
+      if (left <= 0) {
+        clearInterval(S.doneTimer); S.doneTimer = 0;
+        goHomeAndReset();
+        return;
+      }
+      el('doneCountdown').textContent = left + '초 뒤에 처음 화면으로 돌아가요';
+    }, 1000);
+  }
+
+  /* ============================================================
+   * 교사 — 진입 / PIN
+   * ============================================================ */
+  function openTeacherEntry() {
+    if (!S.apiUrl && !S.mock) {
+      openModal({
+        title: '서버 주소가 아직 없어요',
+        bodyHtml: '<p>교사 모드를 쓰려면 Apps Script 웹 앱 주소가 필요해요. 데모에서는 아무 PIN(숫자 4~6자리)으로 화면을 둘러볼 수 있어요.</p>',
+        actions: [
+          { label: '닫기', className: 'big', onClick: function (c) { c(); } },
+          { label: '연결 설정', className: 'big', onClick: function (c) { c(); openSettingsModal(); } },
+          { label: '데모로 둘러보기', className: 'primary big', onClick: function (c) { c(); enableMock(true); openTeacher('list'); } }
+        ]
+      });
+      return;
+    }
+    if (S.teacherToken && S.teacherExpiresAt > Date.now()) { openTeacher('list'); return; }
+    openPinModal();
+  }
+  function openPinModal() {
+    openModal({
+      title: '선생님 PIN',
+      bodyHtml: '<p class="muted">선생님 PIN 4~6자리를 입력해 주세요.</p>' +
+        (S.mock ? '<p class="small demo-note">🧪 데모 모드에서는 아무 숫자 4~6자리(예: 1234)나 통과해요.</p>' : '') +
+        '<input id="pinInput" class="text-input big pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">' +
+        '<p id="pinErr" class="small error-text"></p>',
+      actions: [
+        { label: '취소', className: 'big', onClick: function (c) { c(); } },
+        { label: '들어가기', className: 'primary big', id: 'btnPinSubmit', onClick: function (c) { submitPin(c); return false; } }
+      ]
+    });
+    setTimeout(function () {
+      var inp = el('pinInput');
+      if (!inp) return;
+      inp.focus();
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); submitPin(closeModal); }
+      });
+    }, 60);
+  }
+  async function submitPin(close) {
+    var inp = el('pinInput');
+    var errEl = el('pinErr');
+    if (!inp || !errEl) return;
+    var pin = String(inp.value || '').trim();
+    if (!/^[0-9]{4,6}$/.test(pin)) { errEl.textContent = '숫자 4~6자리로 입력해 주세요.'; return; }
+    var btn = el('btnPinSubmit');
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    try {
+      var data = await api('verifyTeacherPin', { pin: pin }, { timeoutMs: 20000 });
+      S.teacherToken = data.teacherToken;
+      S.teacherName = data.teacherName || '선생님';
+      S.teacherExpiresAt = Date.parse(data.expiresAt) || (Date.now() + 30 * 60 * 1000);
+      try { sessionStorage.setItem(LS.teacher, JSON.stringify({ token: S.teacherToken, name: S.teacherName, expiresAt: data.expiresAt })); } catch (e) {}
+      close();
+      openTeacher('list');
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = '들어가기'; }
+      if (err && err.code === 'PIN_MISMATCH') {
+        errEl.textContent = err.message || 'PIN이 맞지 않아요.';
+        inp.value = '';
+        inp.focus();
+      } else {
+        errEl.textContent = (err && err.message) || 'PIN을 확인하지 못했어요.';
+      }
+    }
+  }
+  function handleTeacherAuthError(err) {
+    if (err && err.code === 'AUTH_REQUIRED') {
+      clearTeacherToken();
+      closeModal();
+      showScreen('home');
+      openPinModal();
+      return true;
+    }
+    return false;
+  }
+  function openTeacher(tab) {
+    showScreen('teacher');
+    switchTeacherTab(tab || 'list');
+  }
+  function switchTeacherTab(tab, skipLoad) {
+    S.teacher.tab = tab;
+    $$('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
+    el('teacherView-list').classList.toggle('hidden', tab !== 'list');
+    el('teacherView-stats').classList.toggle('hidden', tab !== 'stats');
+    el('teacherView-settings').classList.toggle('hidden', tab !== 'settings');
+    updateTeacherAutoRefresh(S.screen === 'teacher' && tab === 'list');
+    if (tab === 'list') loadPending(false);
+    else if (tab === 'stats') loadStatsInit();
+    else if (tab === 'settings') renderTeacherSettings();
+  }
+  function updateTeacherAutoRefresh(on) {
+    if (on && !S.teacher.refreshTimer) {
+      S.teacher.refreshTimer = setInterval(function () {
+        if (S.screen === 'teacher' && S.teacher.tab === 'list' && !document.hidden) loadPending(true);
+      }, 30000);
+    } else if (!on && S.teacher.refreshTimer) {
+      clearInterval(S.teacher.refreshTimer);
+      S.teacher.refreshTimer = 0;
+    }
+  }
+
+  /* ============================================================
+   * 교사 — 검수 목록
+   * ============================================================ */
+  async function loadPending(silent) {
+    // 응답 순서가 뒤바뀌어도 최신 요청의 결과만 반영한다
+    if (!S.teacher.reqSeq) S.teacher.reqSeq = 0;
+    var seq = ++S.teacher.reqSeq;
+    S.teacher.loading = true;
+    if (!silent) {
+      el('listError').classList.add('hidden');
+      if (!S.teacher.sessions.length) el('sessionList').innerHTML = '<div class="loading-line">목록을 불러오는 중…</div>';
+    }
+    try {
+      var data = await api('getPendingSessions', {
+        teacherToken: S.teacherToken, status: S.teacher.filter, sort: S.teacher.sort, limit: 50
+      }, { timeoutMs: 30000 });
+      if (seq !== S.teacher.reqSeq) return;
+      S.teacher.counts = data.counts || {};
+      S.teacher.sessions = data.sessions || [];
+      el('listError').classList.add('hidden');
+      renderListChips();
+      renderStudentFilter();
+      renderSessionList();
+    } catch (err) {
+      if (seq !== S.teacher.reqSeq) return;
+      if (handleTeacherAuthError(err)) return;
+      el('sessionList').innerHTML = '';
+      el('listEmpty').classList.add('hidden');
+      el('listError').classList.remove('hidden');
+      el('listErrorMsg').textContent = err.message || '목록을 불러오지 못했어요.';
+    } finally {
+      if (seq === S.teacher.reqSeq) S.teacher.loading = false;
+    }
+  }
+  function renderListChips() {
+    var c = S.teacher.counts || {};
+    var defs = [
+      ['PENDING', '대기', c.PENDING || 0],
+      ['NEEDS_REREAD', '다시 읽기', c.NEEDS_REREAD || 0],
+      ['PASSED_TODAY', '오늘 통과', c.PASSED_TODAY || 0],
+      ['HOLD', '보류', c.HOLD || 0],
+      ['ALL', '전체', null]
+    ];
+    var box = el('listChips');
+    box.innerHTML = '';
+    defs.forEach(function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip-btn' + (S.teacher.filter === d[0] ? ' active' : '');
+      b.innerHTML = '<span>' + d[1] + '</span>' + (d[2] === null ? '' : ' <span class="chip-count">' + d[2] + '</span>');
+      b.addEventListener('click', function () {
+        if (S.teacher.filter === d[0]) return;
+        S.teacher.filter = d[0];
+        renderListChips();
+        loadPending(false);
+      });
+      box.appendChild(b);
+    });
+  }
+  function renderStudentFilter() {
+    var sel = el('listStudentFilter');
+    if (!sel) return;
+    var cur = S.teacher.studentFilter || '';
+    var seen = {}, arr = [];
+    (S.teacher.sessions || []).forEach(function (s) {
+      if (!seen[s.studentId]) { seen[s.studentId] = true; arr.push({ id: s.studentId, name: s.studentName || s.studentId }); }
+    });
+    arr.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    var found = !cur;
+    arr.forEach(function (x) { if (x.id === cur) found = true; });
+    if (!found) { cur = ''; S.teacher.studentFilter = ''; }
+    var html = '<option value="">전체 학생</option>';
+    arr.forEach(function (x) {
+      html += '<option value="' + escAttr(x.id) + '"' + (x.id === cur ? ' selected' : '') + '>' + esc(x.name) + '</option>';
+    });
+    sel.innerHTML = html;
+  }
+  function renderSessionList() {
+    var box = el('sessionList');
+    box.innerHTML = '';
+    var list = (S.teacher.sessions || []).filter(function (s) {
+      return !S.teacher.studentFilter || s.studentId === S.teacher.studentFilter;
+    });
+    el('listUpdated').textContent = '마지막 불러옴 ' + fmtTime(new Date()) + ' · 30초마다 자동 새로고침';
+    if (!list.length) { el('listEmpty').classList.remove('hidden'); return; }
+    el('listEmpty').classList.add('hidden');
+    list.forEach(function (s) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'session-card';
+      var warnHtml = s.suspicionCount > 0
+        ? '<span class="badge-warn">⚠ ' + s.suspicionCount + '</span>'
+        : '<span class="badge-ok">✓ 0</span>';
+      var flags = Array.isArray(s.studentFlags) ? s.studentFlags : [];
+      var flagTxt = flags.length ? '<span class="flag-badge">⚑ 이상해요 ' + esc(flags.join(',')) + '</span>' : '';
+      var errTxt = s.errorCount > 0 ? '<span class="err-badge">오류 ' + s.errorCount + '</span>' : '';
+      btn.innerHTML = warnHtml +
+        '<span class="sc-main"><span class="sc-name"></span><span class="sc-sub"></span></span>' +
+        '<span class="sc-side">' + flagTxt + errTxt +
+        '<span class="sc-status">' + esc(statusLabel(s.status)) + '</span><span class="sc-go">검수하기 ›</span></span>';
+      btn.querySelector('.sc-name').textContent = s.studentName || '';
+      btn.querySelector('.sc-sub').textContent = (s.passageTitle || '') + ' · ' + fmtTime(s.submittedAt) + ' · ' + fmtClock(s.durationSec || 0);
+      btn.addEventListener('click', function () { openDetail(s.sessionId); });
+      box.appendChild(btn);
+    });
+  }
+
+  /* ============================================================
+   * 교사 — 세션 상세 / 검수
+   * ============================================================ */
+  function cleanupReviewAudio() {
+    var audio = el('detailAudio');
+    if (audio) {
+      try { audio.pause(); } catch (e) {}
+      try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
+    }
+    if (S.review) {
+      if (S.review.audioUrl) { try { URL.revokeObjectURL(S.review.audioUrl); } catch (e) {} }
+      S.review = null;
+    }
+  }
+  async function openDetail(sessionId) {
+    showScreen('detail');
+    el('detailTitle').textContent = '세션 불러오는 중…';
+    el('detailSummary').textContent = '';
+    el('detailBar').classList.add('hidden');
+    el('detailSegments').innerHTML = '<div class="loading-line">세션을 불러오는 중…</div>';
+    el('detailSegments').classList.remove('detail-segments');
+    el('detailSegments').classList.add('detail-segments');
+    cleanupReviewAudio();
+    try {
+      var d = await api('getSessionDetail', { teacherToken: S.teacherToken, sessionId: sessionId }, { timeoutMs: 90000 });
+      setupReview(d);
+    } catch (err) {
+      if (handleTeacherAuthError(err)) return;
+      openModal({
+        title: '세션을 열지 못했어요',
+        bodyHtml: '<p>' + esc(err.message || '') + '</p>',
+        actions: [{ label: '목록으로', className: 'primary big', onClick: function (c) { c(); showScreen('teacher'); switchTeacherTab('list'); } }]
+      });
+    }
+  }
+  function stripRereadPrefix(note) {
+    return String(note || '').replace(/^\[재읽기:[^\]]*\]\s*/, '');
+  }
+  function setupReview(d) {
+    cleanupReviewAudio();
+    var ses = d.session || {};
+    var segs = (d.segments || []).slice().sort(function (a, b) { return a.no - b.no; });
+    var errorsBySeg = {};
+    (d.errors || []).forEach(function (e) {
+      var no = Number(e.segmentNo);
+      if (!no) return;
+      if (!errorsBySeg[no]) errorsBySeg[no] = { types: [], detail: '' };
+      if (errorsBySeg[no].types.indexOf(e.errorType) === -1) errorsBySeg[no].types.push(e.errorType);
+      if (e.detail) errorsBySeg[no].detail = e.detail;
+    });
+    var susMap = {};
+    (d.suspicions || []).forEach(function (s) { var no = Number(s.no); if (no) susMap[no] = s; });
+    var gateMap = {};
+    (d.gate || []).forEach(function (g) { if (g && Number(g.no) > 0) gateMap[Number(g.no)] = g; });
+    var flagMap = {};
+    (ses.studentFlags || []).forEach(function (n) { flagMap[Number(n)] = true; });
+
+    var sel = null;
+    for (var i = 0; i < segs.length; i++) { if (susMap[segs[i].no]) { sel = segs[i].no; break; } }
+    if (!sel && segs.length) sel = segs[0].no;
+
+    S.review = {
+      sessionId: ses.sessionId,
+      session: ses,
+      segments: segs,
+      sentences: d.sentences || [],
+      susMap: susMap,
+      gateMap: gateMap,
+      flagMap: flagMap,
+      errorsBySeg: errorsBySeg,
+      selectedNo: sel,
+      hasAudio: !!d.audioBase64,
+      audioUrl: '',
+      audioDuration: Number(ses.durationSec) || 0,
+      speed: 1,
+      playing: false,
+      saving: false,
+      probing: false,
+      pendingStopAt: null,
+      blockRanges: []
+    };
+
+    // 사진
+    if (d.imageBase64) {
+      el('detailPhoto').src = 'data:image/jpeg;base64,' + d.imageBase64;
+      el('detailPhotoWrap').classList.remove('hidden');
+      el('detailPhotoMissing').classList.add('hidden');
+    } else {
+      el('detailPhotoWrap').classList.add('hidden');
+      el('detailPhotoMissing').classList.remove('hidden');
+    }
+
+    // 오디오
+    var audio = el('detailAudio');
+    audio.pause();
+    audio.removeAttribute('src');
+    try { audio.load(); } catch (e) {}
+    audio.playbackRate = 1;
+    if (d.audioBase64) {
+      try {
+        var blob = base64ToBlob(d.audioBase64, d.audioMime || 'audio/webm');
+        S.review.audioUrl = URL.createObjectURL(blob);
+        audio.src = S.review.audioUrl;
+        audio.load();
+      } catch (e) {
+        S.review.hasAudio = false;
+      }
+    }
+    el('audioMissing').classList.toggle('hidden', S.review.hasAudio);
+
+    el('detailTitle').textContent = (ses.studentName || '') + ' · ' + (ses.passageTitle || '');
+    el('chkAutoNext').checked = !!S.autoNext;
+    el('seekBar').value = '0';
+    el('curTime').textContent = '0:00';
+    el('durTime').textContent = '/ ' + fmtClock(S.review.audioDuration || 0);
+    setPlayIcon(false);
+    el('detailNote').value = stripRereadPrefix(ses.note || '');
+    $$('#speedBtns .speed-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.speed === '1'); });
+    el('detailBar').classList.remove('hidden');
+    renderDetailSummary();
+    renderSegBlocks();
+    renderDetailSegments();
+    renderTagTray();
+    updateReviewButtons();
+    window.scrollTo(0, 0);
+  }
+  function renderDetailSummary() {
+    var r = S.review;
+    if (!r) return;
+    var ses = r.session;
+    var parts = [];
+    parts.push('제출 ' + fmtDateTime(ses.submittedAt));
+    parts.push('녹음 ' + fmtClock(ses.durationSec || 0));
+    if ((ses.suspicionCount || 0) > 0) parts.push('의심 ' + ses.suspicionCount + '마디');
+    if (ses.studentFlags && ses.studentFlags.length) parts.push('학생 표시 ' + ses.studentFlags.join(',') + '번');
+    if (ses.status && ses.status !== 'PENDING') parts.push('상태 ' + statusLabel(ses.status));
+    var gateKeys = Object.keys(r.gateMap);
+    if (gateKeys.length) {
+      var maxAttempts = 0, sentenceCount = 0, lowSum = 0;
+      gateKeys.forEach(function (k) {
+        var g = r.gateMap[k];
+        maxAttempts = Math.max(maxAttempts, Number(g.attempts) || 0);
+        if (g.scope === 'sentence') sentenceCount++;
+        lowSum += Number(g.lowConfidence) || 0;
+      });
+      parts.push('재시도 최대 ' + maxAttempts + '회');
+      if (sentenceCount) parts.push('문장 재도전 ' + sentenceCount + '회');
+      if (lowSum) parts.push('소리 안내 ' + lowSum + '회');
+    }
+    el('detailSummary').textContent = parts.join(' · ');
+  }
+  function overrideText(ov) {
+    if (!ov) return '';
+    if (typeof ov === 'string') return '교사 확인 통과: ' + ov;
+    return '교사 확인 통과' + (ov.reason ? ': ' + ov.reason : '') + (ov.by ? ' (' + ov.by + ')' : '');
+  }
+  function renderSegBlocks() {
+    var r = S.review;
+    if (!r) return;
+    var box = el('segBlocks');
+    box.innerHTML = '';
+    var weights = r.segments.map(function (s) { return Math.max(2, String(s.text || '').replace(/\s/g, '').length + 1); });
+    var total = weights.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var cum = 0;
+    r.blockRanges = [];
+    r.segments.forEach(function (seg, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'seg-block' + (r.selectedNo === seg.no ? ' selected' : '');
+      b.dataset.no = String(seg.no);
+      b.style.flexGrow = String(weights[i]);
+      b.textContent = String(seg.no);
+      b.title = seg.no + '번 마디 구간 재생';
+      var startRatio = cum / total;
+      cum += weights[i];
+      var endRatio = cum / total;
+      r.blockRanges.push({ no: seg.no, startRatio: startRatio, endRatio: endRatio });
+      b.addEventListener('click', function () { selectSegment(seg.no); playRangeOfSegment(seg.no); });
+      box.appendChild(b);
+    });
+  }
+  function renderDetailSegments() {
+    var r = S.review;
+    if (!r) return;
+    var box = el('detailSegments');
+    box.classList.add('detail-segments');
+    box.innerHTML = '';
+    r.segments.forEach(function (seg) {
+      var sus = r.susMap[seg.no];
+      var gate = r.gateMap[seg.no];
+      var err = r.errorsBySeg[seg.no];
+      var row = document.createElement('div');
+      row.className = 'd-seg' + (r.selectedNo === seg.no ? ' selected' : '') + (sus ? ' suspicious' : '');
+      row.dataset.no = String(seg.no);
+      var badges = '';
+      if (sus) badges += '<span class="badge-sus" title="STT 의심 마디(초안)">⚠ ' + Math.round((Number(sus.score) || 0) * 100) + '%</span>';
+      if (r.flagMap[seg.no]) badges += '<span class="badge-flag" title="학생이 이상해요 표시">⚑</span>';
+      if (gate && Number(gate.attempts) > 0) badges += '<span class="badge-gate">↻' + gate.attempts + (gate.scope === 'sentence' ? ' · 문장' : '') + '</span>';
+      if (gate && gate.override) badges += '<span class="badge-override" title="' + escAttr(overrideText(gate.override)) + '">⚑ 교사 통과</span>';
+      var tags = '';
+      if (err && err.types && err.types.length) {
+        tags = err.types.map(function (t) { return '<span class="tag-chip ' + (TAG_CLASS[t] || 't-gray') + '">' + esc(t) + '</span>'; }).join('');
+      }
+      row.innerHTML =
+        '<button type="button" class="seg-play" title="이 마디 구간 재생" aria-label="이 마디 구간 재생">▶</button>' +
+        '<span class="no">' + esc(seg.no) + '</span>' +
+        '<span class="txt"></span>' +
+        '<span class="badges">' + badges + '</span>' +
+        '<span class="tags">' + tags + '</span>' +
+        '<button type="button" class="seg-edit" title="태그 편집" aria-label="태그 편집">✎</button>';
+      row.querySelector('.txt').textContent = seg.text;
+      row.querySelector('.seg-play').addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        selectSegment(seg.no);
+        playRangeOfSegment(seg.no);
+      });
+      row.querySelector('.seg-edit').addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        selectSegment(seg.no, { scroll: false });
+        scrollTagTrayIntoView();
+      });
+      row.addEventListener('click', function () { selectSegment(seg.no); });
+      box.appendChild(row);
+    });
+  }
+  function scrollTagTrayIntoView() {
+    var tray = el('tagTray');
+    if (tray && tray.scrollIntoView) { try { tray.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+  }
+  function selectSegment(no, opts) {
+    var r = S.review;
+    if (!r) return;
+    r.selectedNo = no;
+    $$('#detailSegments .d-seg').forEach(function (row) { row.classList.toggle('selected', Number(row.dataset.no) === no); });
+    $$('#segBlocks .seg-block').forEach(function (b) { b.classList.toggle('selected', Number(b.dataset.no) === no); });
+    renderTagTray();
+    if (opts && opts.play) playRangeOfSegment(no);
+    if (opts && opts.scroll) {
+      var row = document.querySelector('#detailSegments .d-seg[data-no="' + no + '"]');
+      if (row && row.scrollIntoView) { try { row.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    }
+  }
+  function renderTagTray() {
+    var r = S.review;
+    if (!r) return;
+    var seg = null;
+    for (var i = 0; i < r.segments.length; i++) { if (r.segments[i].no === r.selectedNo) { seg = r.segments[i]; break; } }
+    el('traySegLabel').textContent = seg ? ('선택한 마디 ' + seg.no + ' · 「' + seg.text + '」') : '마디를 선택해 주세요';
+    var box = el('tagBtns');
+    box.innerHTML = '';
+    var err = seg ? r.errorsBySeg[seg.no] : null;
+    TAG_TYPES.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      var on = !!(err && err.types && err.types.indexOf(t) !== -1);
+      b.className = 'tag-btn ' + TAG_CLASS[t] + (on ? ' active' : '');
+      b.dataset.tag = t;
+      b.textContent = t + (on ? ' ✓' : '');
+      b.disabled = !seg;
+      b.addEventListener('click', function () { toggleTag(r.selectedNo, t); });
+      box.appendChild(b);
+    });
+    var inp = el('tagDetailInput');
+    inp.value = seg && err ? (err.detail || '') : '';
+    inp.disabled = !seg;
+  }
+  function toggleTag(no, type) {
+    var r = S.review;
+    if (!r || !no) return;
+    var cur = r.errorsBySeg[no] || { types: [], detail: '' };
+    var i = cur.types.indexOf(type);
+    if (i === -1) cur.types.push(type); else cur.types.splice(i, 1);
+    if (!cur.types.length && !cur.detail) delete r.errorsBySeg[no];
+    else r.errorsBySeg[no] = cur;
+    renderDetailSegments();
+    renderTagTray();
+    updateReviewButtons();
+  }
+  function countReviewErrors() {
+    return buildErrorsForSave().length;
+  }
+  function buildErrorsForSave() {
+    var r = S.review;
+    if (!r) return [];
+    var out = [];
+    Object.keys(r.errorsBySeg).map(Number).sort(function (a, b) { return a - b; }).forEach(function (no) {
+      var e = r.errorsBySeg[no];
+      if (!e || !e.types || !e.types.length) return;
+      e.types.forEach(function (t) {
+        out.push({ segmentNo: no, errorType: t, detail: e.detail || '', teacherNote: '' });
+      });
+    });
+    return out;
+  }
+  function getRereadSegments() {
+    var r = S.review;
+    if (!r) return [];
+    var tagged = [];
+    Object.keys(r.errorsBySeg).map(Number).sort(function (a, b) { return a - b; }).forEach(function (no) {
+      var e = r.errorsBySeg[no];
+      if (e && e.types && e.types.length) tagged.push(no);
+    });
+    if (tagged.length) return tagged;
+    return r.selectedNo ? [r.selectedNo] : [];
+  }
+  function updateReviewButtons() {
+    var r = S.review;
+    if (!r) return;
+    var n = countReviewErrors();
+    var passBtn = el('btnPass');
+    var hint = el('detailErrHint');
+    if (n > 0) {
+      passBtn.disabled = true;
+      passBtn.textContent = '통과 확정 (오류 ' + n + '개)';
+      hint.textContent = '오류 ' + n + '개가 태그돼 있어요. 통과하려면 태그를 풀거나, ‘재읽기 요청’으로 저장해 주세요.';
+      hint.classList.remove('hidden');
+    } else {
+      passBtn.disabled = false;
+      passBtn.textContent = '통과 확정';
+      hint.classList.add('hidden');
+      hint.textContent = '';
+    }
+  }
+  async function doSaveReview(result) {
+    var r = S.review;
+    if (!r || r.saving) return;
+    if (result === 'PASSED' && countReviewErrors() > 0) {
+      toast('오류가 태그된 마디를 먼저 풀어 주세요. 또는 재읽기 요청으로 저장해요.');
+      return;
+    }
+    r.saving = true;
+    el('detailBar').classList.add('busy');
+    try {
+      var payload = {
+        teacherToken: S.teacherToken,
+        sessionId: r.sessionId,
+        reviewer: S.teacherName || '선생님',
+        result: result,
+        errors: buildErrorsForSave(),
+        rereadSegments: result === 'NEEDS_REREAD' ? getRereadSegments() : [],
+        note: el('detailNote').value || ''
+      };
+      await api('saveReview', payload, { timeoutMs: 30000 });
+      toast(result === 'PASSED' ? '통과로 저장했어요.' : result === 'NEEDS_REREAD' ? '재읽기 요청으로 저장했어요.' : '보류로 저장했어요.');
+      r.saving = false;
+      el('detailBar').classList.remove('busy');
+      var savedId = r.sessionId;
+      cleanupReviewAudio();
+      if (S.autoNext && result !== 'HOLD') {
+        await switchToNextOrList(savedId);
+      } else {
+        showScreen('teacher');
+        switchTeacherTab('list');
+      }
+    } catch (err) {
+      r.saving = false;
+      el('detailBar').classList.remove('busy');
+      if (handleTeacherAuthError(err)) return;
+      if (err && err.code === 'INVALID_INPUT') { toast(err.message || '입력을 확인해 주세요.'); return; }
+      openModal({
+        title: '저장하지 못했어요',
+        bodyHtml: '<p>' + esc((err && err.message) || '') + '</p>',
+        actions: [{ label: '확인', className: 'primary big', onClick: function (c) { c(); } }]
+      });
+    }
+  }
+  async function switchToNextOrList(currentId) {
+    try {
+      var data = await api('getPendingSessions', { teacherToken: S.teacherToken, status: 'PENDING', sort: S.teacher.sort, limit: 50 }, { timeoutMs: 30000 });
+      var list = (data && data.sessions) || [];
+      var next = null;
+      for (var i = 0; i < list.length; i++) { if (list[i].sessionId !== currentId) { next = list[i]; break; } }
+      if (next) {
+        S.teacher.filter = 'PENDING';
+        openDetail(next.sessionId);
+        return;
+      }
+    } catch (e) {
+      if (handleTeacherAuthError(e)) return;
+    }
+    S.teacher.filter = 'PENDING';
+    showScreen('teacher');
+    switchTeacherTab('list');
+  }
+
+  /* ============================================================
+   * 오디오 재생기
+   * ============================================================ */
+  function setPlayIcon(playing) {
+    var b = el('btnPlay');
+    if (b) b.textContent = playing ? '⏸' : '▶';
+  }
+  function togglePlay() {
+    var r = S.review;
+    if (!r) return;
+    if (!r.hasAudio) { toast('재생할 녹음이 없어요.'); return; }
+    var audio = el('detailAudio');
+    if (audio.paused) {
+      r.pendingStopAt = null;
+      var pr = audio.play();
+      if (pr && pr.catch) pr.catch(function () { toast('녹음을 재생하지 못했어요.'); });
+    } else {
+      audio.pause();
+    }
+  }
+  function playRangeOfSegment(no) {
+    var r = S.review;
+    if (!r) return;
+    if (!r.hasAudio) return;
+    var audio = el('detailAudio');
+    var range = null;
+    for (var i = 0; i < r.blockRanges.length; i++) { if (r.blockRanges[i].no === no) { range = r.blockRanges[i]; break; } }
+    var dur = r.audioDuration || 0;
+    if (!range || !dur) return;
+    try {
+      r.probing = false;
+      audio.currentTime = range.startRatio * dur;
+      r.pendingStopAt = range.endRatio * dur;
+      var pr = audio.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+  function onAudioTimeUpdate() {
+    var r = S.review;
+    if (!r) return;
+    var audio = el('detailAudio');
+    var ct = audio.currentTime || 0;
+    if (r.probing) {
+      // webm 길이(Infinity) 보정 중 발생하는 큰 currentTime은 무시
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        r.probing = false;
+        r.audioDuration = audio.duration;
+        el('durTime').textContent = '/ ' + fmtClock(audio.duration);
+        el('seekBar').max = String(Math.round(audio.duration * 10) / 10);
+        try { audio.currentTime = 0; } catch (e) {}
+      } else if (ct > 1e6) {
+        return;
+      }
+    }
+    if (r.pendingStopAt !== null && ct >= r.pendingStopAt) {
+      audio.pause();
+      r.pendingStopAt = null;
+    }
+    el('curTime').textContent = fmtClock(ct);
+    var dur = r.audioDuration || 1;
+    try { el('seekBar').value = String(Math.min(dur, ct)); } catch (e) {}
+    updateSegmentBlockPlayhead();
+  }
+  function updateSegmentBlockPlayhead() {
+    var r = S.review;
+    if (!r || !r.blockRanges || !r.blockRanges.length) return;
+    var audio = el('detailAudio');
+    var dur = r.audioDuration || 0;
+    var ratio = dur > 0 ? ((audio.currentTime || 0) / dur) : 0;
+    var activeNo = null;
+    for (var i = 0; i < r.blockRanges.length; i++) {
+      var b = r.blockRanges[i];
+      if (ratio >= b.startRatio && ratio <= b.endRatio) { activeNo = b.no; break; }
+    }
+    $$('#segBlocks .seg-block').forEach(function (b) {
+      b.classList.toggle('active', activeNo !== null && Number(b.dataset.no) === activeNo);
+    });
+  }
+  function setupDetailAudio() {
+    var audio = el('detailAudio');
+    audio.addEventListener('loadedmetadata', function () {
+      var r = S.review;
+      if (!r) return;
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        r.audioDuration = audio.duration;
+        el('durTime').textContent = '/ ' + fmtClock(audio.duration);
+        el('seekBar').max = String(Math.round(audio.duration * 10) / 10);
+      } else {
+        // Chrome MediaRecorder webm: duration이 Infinity → 큰 값으로 이동해 길이를 계산시킨다
+        try {
+          r.probing = true;
+          audio.currentTime = 1e101;
+        } catch (e) { r.probing = false; }
+        el('durTime').textContent = '/ ' + fmtClock(r.audioDuration || 0);
+        el('seekBar').max = String(Math.max(1, r.audioDuration || 1));
+      }
+    });
+    audio.addEventListener('durationchange', function () {
+      var r = S.review;
+      if (!r) return;
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        if (r.probing) {
+          r.probing = false;
+          r.audioDuration = audio.duration;
+          try { audio.currentTime = 0; } catch (e) {}
+        } else if (Math.abs((r.audioDuration || 0) - audio.duration) > 0.5) {
+          r.audioDuration = audio.duration;
+        }
+        el('durTime').textContent = '/ ' + fmtClock(audio.duration);
+        el('seekBar').max = String(Math.round(audio.duration * 10) / 10);
+      }
+    });
+    audio.addEventListener('timeupdate', onAudioTimeUpdate);
+    audio.addEventListener('ended', function () {
+      if (S.review) { S.review.playing = false; S.review.pendingStopAt = null; setPlayIcon(false); }
+    });
+    audio.addEventListener('play', function () { if (S.review) { S.review.playing = true; setPlayIcon(true); } });
+    audio.addEventListener('pause', function () { if (S.review) { S.review.playing = false; setPlayIcon(false); } });
+  }
+
+  /* ============================================================
+   * 교사 — 학생 통계
+   * ============================================================ */
+  function barListHtml(items, keyName, colorMap) {
+    if (!items || !items.length) return '<div class="muted small">아직 기록이 없어요.</div>';
+    var max = 1;
+    items.forEach(function (x) { if ((x.count || 0) > max) max = x.count || 0; });
+    return '<div class="bar-list">' + items.map(function (x, i) {
+      var label = x[keyName] || '';
+      var color = (colorMap && colorMap[label]) || ['#6C9FF2', '#7DCBA4', '#F2A65A', '#A48BE0', '#E77C7C'][i % 5];
+      var pct = Math.max(6, Math.round((x.count || 0) / max * 100));
+      return '<div class="bar-row"><span class="bar-rank">' + (i + 1) + '</span>' +
+        '<span class="bar-label">' + esc(label) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:' + color + '"></div></div>' +
+        '<span class="bar-count">' + (x.count || 0) + '회</span></div>';
+    }).join('') + '</div>';
+  }
+  async function loadStatsInit() {
+    var days = Number(el('statsDaysSelect').value) || 30;
+    el('statsBody').innerHTML = '<div class="loading-line">통계를 불러오는 중…</div>';
+    try {
+      var data = await api('getStudentStats', { teacherToken: S.teacherToken, days: days }, { timeoutMs: 30000 });
+      var list = (data && data.students) || [];
+      S.teacher.statsList = list;
+      var sel = el('statsStudentSelect');
+      var prev = sel.value || S.teacher.statsStudentId || (list[0] ? list[0].studentId : '');
+      sel.innerHTML = '';
+      if (!list.length) {
+        el('statsBody').innerHTML = '<div class="empty-box">재원 학생이 없어요.</div>';
+        return;
+      }
+      list.forEach(function (st) {
+        var o = document.createElement('option');
+        o.value = st.studentId;
+        o.textContent = st.name + (st.grade ? ' (' + st.grade + ')' : '') + ' · 세션 ' + st.sessionCount;
+        sel.appendChild(o);
+      });
+      var target = list[0].studentId;
+      for (var i = 0; i < list.length; i++) { if (list[i].studentId === prev) { target = prev; break; } }
+      sel.value = target;
+      S.teacher.statsStudentId = target;
+      await loadStudentStats(target);
+    } catch (err) {
+      if (handleTeacherAuthError(err)) return;
+      el('statsBody').innerHTML = '<div class="empty-box">' + esc((err && err.message) || '통계를 불러오지 못했어요.') + '</div>';
+    }
+  }
+  async function loadStudentStats(studentId) {
+    var days = Number(el('statsDaysSelect').value) || 30;
+    el('statsBody').innerHTML = '<div class="loading-line">통계를 불러오는 중…</div>';
+    try {
+      var data = await api('getStudentStats', { teacherToken: S.teacherToken, studentId: studentId, days: days }, { timeoutMs: 30000 });
+      S.teacher.statsStudentId = studentId;
+      renderStudentStats(data);
+    } catch (err) {
+      if (handleTeacherAuthError(err)) return;
+      el('statsBody').innerHTML = '<div class="empty-box">' + esc((err && err.message) || '통계를 불러오지 못했어요.') + '</div>';
+    }
+  }
+  function renderStudentStats(data) {
+    var sum = (data && data.summary) || {};
+    var box = el('statsBody');
+    var html = '';
+    html += '<div class="stats-summary">' +
+      '<div class="stat-card"><div class="stat-num">' + (sum.sessionCount || 0) + '</div><div class="stat-label">세션</div></div>' +
+      '<div class="stat-card"><div class="stat-num">' + (sum.passedCount || 0) + '</div><div class="stat-label">통과</div></div>' +
+      '<div class="stat-card"><div class="stat-num">' + (sum.rereadCount || 0) + '</div><div class="stat-label">재읽기</div></div>' +
+      '<div class="stat-card"><div class="stat-num">' + (sum.avgErrorsPerSession || 0) + '</div><div class="stat-label">평균 오독(개/회)</div></div>' +
+      '</div>';
+    html += '<div class="stats-grid">' +
+      '<div class="panel"><h3>자주 틀리는 유형 Top 5</h3>' + barListHtml(data.byType, 'errorType', TAG_COLOR) + '</div>' +
+      '<div class="panel"><h3>자주 바꾸는 조사 Top 5</h3>' + barListHtml(data.topParticles, 'particle', null) + '</div>' +
+      '</div>';
+    var segs = data.topSegments || [];
+    html += '<div class="panel"><h3>자주 틀리는 마디 Top 5</h3>' +
+      (segs.length ? '<div class="seg-chips">' + segs.map(function (x) {
+        return '<span class="mini-chip">' + esc(x.segmentText) + ' <b>' + (x.count || 0) + '회</b></span>';
+      }).join('') + '</div>' : '<div class="muted small">아직 기록이 없어요.</div>') + '</div>';
+
+    var trend = data.recentTrend || [];
+    var trendHtml = '<div class="muted small">아직 기록이 없어요.</div>';
+    if (trend.length) {
+      var max = 1;
+      trend.forEach(function (t) { if ((t.errorCount || 0) > max) max = t.errorCount || 0; });
+      trendHtml = '<div class="trend">' + trend.slice(-30).map(function (t) {
+        var h = Math.max(6, Math.round((t.errorCount || 0) / max * 100));
+        return '<div class="trend-item" title="' + escAttr(t.date + ' · 오독 ' + (t.errorCount || 0) + '개') + '">' +
+          '<div class="trend-bar" style="height:' + h + '%"></div>' +
+          '<div class="trend-date">' + esc(String(t.date || '').slice(5).replace('-', '/')) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    html += '<div class="panel"><h3>최근 추이 (회차별 오독 수)</h3>' + trendHtml + '</div>';
+
+    var rs = data.recentSessions || [];
+    html += '<div class="panel"><h3>최근 세션</h3>' + (rs.length ? '<div class="recent-list">' + rs.map(function (s) {
+      return '<div class="recent-row"><span class="recent-date">' + esc(String(s.date || '').slice(5).replace('-', '/')) + '</span>' +
+        '<span class="recent-title">' + esc(s.passageTitle || '지문') + '</span>' +
+        '<span class="recent-count">' + (s.errorCount || 0) + '개</span>' +
+        '<span class="recent-status">' + esc(statusLabel(s.status)) + '</span></div>';
+    }).join('') + '</div>' : '<div class="muted small">아직 세션이 없어요.</div>') + '</div>';
+    box.innerHTML = html;
+  }
+
+  /* ============================================================
+   * 교사 — 설정 탭
+   * ============================================================ */
+  function renderTeacherSettings() {
+    var conn = S.mock ? '🧪 데모 모드 (실제 저장 안 됨)' : (S.apiUrl ? (S.connected === false ? '🔴 서버 연결 실패' : (S.connected === true ? '🟢 서버 연결됨' : '🟡 연결 확인 중')) : '⚪ 서버 미연결');
+    var box = el('teacherSettingsBody');
+    box.innerHTML =
+      '<div class="panel"><h3>연결 상태</h3>' +
+      '<p style="margin:0 0 6px;"><b>' + esc(conn) + '</b></p>' +
+      '<p class="muted small" style="margin:0 0 10px;">서버 주소: ' + (S.apiUrl ? esc(S.apiUrl) : '아직 없음') + '<br>기기 키: ' + (S.deviceKey ? '설정됨' : '비어 있음') + '</p>' +
+      '<button type="button" class="btn" id="btnTeacherOpenSettings">연결 설정 열기 (주소·기기 키·데모)</button></div>' +
+      '<div class="panel"><h3>검수 편의</h3>' +
+      '<label class="switch-row"><input type="checkbox" id="chkAutoNextTab" ' + (S.autoNext ? 'checked' : '') + '><span>저장 후 다음 대기 세션 자동으로 열기</span></label></div>' +
+      '<div class="panel"><h3>계정</h3>' +
+      '<p class="muted small">교사: ' + esc(S.teacherName || '선생님') + ' · 인증 만료: ' + (S.teacherExpiresAt ? esc(fmtTime(new Date(S.teacherExpiresAt))) : '-') + '</p>' +
+      '<button type="button" class="btn" id="btnTeacherLogout">선생님 인증 해제</button></div>' +
+      '<div class="panel"><h3>보안 메모</h3><p class="muted small" style="margin:0;">AI API 키·시트 ID·교사 PIN은 이 페이지가 아니라 Apps Script [프로젝트 설정 → 스크립트 속성]에만 저장돼요. 이 화면과 GitHub Pages에는 어떤 키도 들어 있지 않아요.</p></div>';
+    el('btnTeacherOpenSettings').addEventListener('click', openSettingsModal);
+    el('chkAutoNextTab').addEventListener('change', function () { setAutoNext(el('chkAutoNextTab').checked); });
+    el('btnTeacherLogout').addEventListener('click', function () {
+      clearTeacherToken();
+      toast('선생님 인증을 해제했어요.');
+      showScreen('home');
+      updateHomeSetupHint();
+    });
+  }
+
+  /* ============================================================
+   * 데모(목) API — 실제 서버와 완전히 분리
+   * ============================================================ */
+  var MOCK = { seeded: false, students: [], passages: {}, sessions: [], errors: [], seq: 1 };
+
+  function mockResetIfNeeded() {
+    if (MOCK.seeded) return;
+    MOCK.seeded = true;
+    MOCK.students = [
+      { studentId: 'S001', name: '김하준', shortLabel: '하준', grade: '초1', class: '한글A', active: 'Y' },
+      { studentId: 'S002', name: '이서아', shortLabel: '서아', grade: '초1', class: '한글A', active: 'Y' },
+      { studentId: 'S003', name: '박지우', shortLabel: '지우', grade: '초2', class: '국어B', active: 'Y' }
+    ];
+    var segs = mockSampleSegments();
+    MOCK.passages['P-DEMO-0001'] = {
+      passageId: 'P-DEMO-0001', title: '봄날의 고양이', grade: '초1',
+      segments: segs, sentences: mockSentencesFromSegments(segs),
+      fullText: segs.map(function (s) { return s.text; }).join(' / '),
+      segmentCount: segs.length, sentenceCount: 2,
+      createdAt: isoFromMs(Date.now() - 2 * 3600 * 1000)
+    };
+    var now = Date.now();
+    MOCK.sessions = [
+      mockMakeSession('S-DEMO-0001', 'S001', '김하준', 'P-DEMO-0001', now - 25 * 60000, 42.3, 'PENDING', {
+        suspicionCount: 2,
+        suspicions: [
+          { no: 3, reason: '받침 오독', score: 0.6, sttText: '보았따', confidence: 'medium' },
+          { no: 5, reason: '머뭇거림', score: 0.4, sttText: '학교로', confidence: 'low' }
+        ],
+        studentFlags: [3]
+      }),
+      mockMakeSession('S-DEMO-0002', 'S002', '이서아', 'P-DEMO-0001', now - 40 * 60000, 31.0, 'PENDING', {
+        suspicionCount: 0, suspicions: [], studentFlags: []
+      }),
+      mockMakeSession('S-DEMO-0003', 'S003', '박지우', 'P-DEMO-0001', now - 70 * 60000, 55.4, 'PASSED', {
+        suspicionCount: 1,
+        suspicions: [{ no: 2, reason: '조사 바꿈', score: 0.5, sttText: '작은 고양이는', confidence: 'medium' }],
+        studentFlags: [], reviewer: '박유정', reviewedAt: isoFromMs(now - 10 * 60000)
+      })
+    ];
+    MOCK.errors = [];
+  }
+  function mockSampleSegments() {
+    var sent = { 1: '나는 작은 고양이를 보았다.', 2: '그리고 학교로 갔다.' };
+    var raw = [[1, 1, '나는'], [2, 1, '작은 고양이를'], [3, 1, '보았다.'], [4, 2, '그리고'], [5, 2, '학교로'], [6, 2, '갔다.']];
+    return raw.map(function (r) { return { no: r[0], sentenceId: r[1], sentenceText: sent[r[1]], text: r[2] }; });
+  }
+  function mockSentencesFromSegments(segs) {
+    var groups = [];
+    segs.forEach(function (s) {
+      var last = groups[groups.length - 1];
+      if (last && last.sid === s.sentenceId) last.segs.push(s);
+      else groups.push({ sid: s.sentenceId, segs: [s] });
+    });
+    return groups.map(function (g, i) {
+      return { sentenceId: i + 1, text: g.segs.map(function (x) { return x.text; }).join(' '), segmentNos: g.segs.map(function (x) { return x.no; }) };
+    });
+  }
+  function mockMakeSession(id, studentId, name, passageId, submittedMs, dur, status, extra) {
+    var p = MOCK.passages[passageId];
+    extra = extra || {};
+    return {
+      sessionId: id, studentId: studentId, studentName: name, passageId: passageId,
+      passageTitle: p ? p.title : '지문', submittedAt: isoFromMs(submittedMs), durationSec: dur,
+      audioBase64: '', audioMime: 'audio/webm;codecs=opus', audioName: 'demo_' + id + '.webm',
+      studentFlags: extra.studentFlags || [], attemptCount: 0, retryScope: 'segment', lowConfidenceCount: 0,
+      status: status, suspicionCount: extra.suspicionCount || 0, suspicions: extra.suspicions || [],
+      analysisStatus: (extra.suspicionCount ? 'DONE' : 'NONE'),
+      errorSummary: '', errorCount: 0, reviewer: extra.reviewer || '', reviewedAt: extra.reviewedAt || '',
+      note: '', gate: [], parentSessionId: '', clientRequestId: ''
+    };
+  }
+  function mockExtractParticle(text) {
+    var t = String(text || '').replace(/[\s"'”’)\].!?。！？,]+$/g, '');
+    if (!t) return '';
+    var particles = ['에서', '에게', '으로', '처럼', '보다', '은', '는', '이', '가', '을', '를', '에', '로', '와', '과', '도', '만', '의'];
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      if (t.length > p.length && t.slice(-p.length) === p) {
+        if (p === '은' || p === '는') return '은/는';
+        if (p === '이' || p === '가') return '이/가';
+        if (p === '을' || p === '를') return '을/를';
+        if (p === '로' || p === '으로') return '로/으로';
+        if (p === '와' || p === '과') return '와/과';
+        return p;
+      }
+    }
+    return '';
+  }
+  async function mockApi(action, payload) {
+    mockResetIfNeeded();
+    await sleep(120);
+    if (action === 'ping') return { time: isoFromMs(Date.now()), service: 'reading-check-demo' };
+    if (action === 'verifyTeacherPin') {
+      var pin = String(payload.pin || '').trim();
+      if (!/^[0-9]{4,6}$/.test(pin)) throw new ApiError('PIN_MISMATCH', '데모에서는 숫자 4~6자리 아무 PIN이나 통과해요. (예: 1234)');
+      return { teacherToken: 'demo-teacher-token', expiresAt: isoFromMs(Date.now() + 30 * 60000), teacherName: '박유정' };
+    }
+    if (action === 'getStudents') {
+      var out = MOCK.students.map(function (st) {
+        var last = '', reread = false;
+        MOCK.sessions.forEach(function (s) {
+          if (s.studentId !== st.studentId) return;
+          if (!last || s.submittedAt > last) last = s.submittedAt;
+          if (s.status === 'NEEDS_REREAD') reread = true;
+        });
+        return { studentId: st.studentId, name: st.name, shortLabel: st.shortLabel, grade: st.grade, lastSessionAt: last, rereadPending: reread };
+      });
+      out.sort(function (a, b) {
+        var ar = a.lastSessionAt && (Date.now() - Date.parse(a.lastSessionAt) < 14 * 24 * 3600 * 1000);
+        var br = b.lastSessionAt && (Date.now() - Date.parse(b.lastSessionAt) < 14 * 24 * 3600 * 1000);
+        if (ar !== br) return ar ? -1 : 1;
+        if (ar && br) return String(b.lastSessionAt).localeCompare(String(a.lastSessionAt));
+        return String(a.studentId).localeCompare(String(b.studentId));
+      });
+      return { students: out };
+    }
+    if (action === 'ocrPassage') {
+      await sleep(1000);
+      var segs = mockSampleSegments();
+      var pid = 'P-' + isoFromMs(Date.now()).slice(0, 10).replace(/-/g, '') + '-DEMO';
+      MOCK.passages[pid] = {
+        passageId: pid, title: '봄날의 고양이', grade: (payload && payload.gradeHint) || '초1',
+        segments: segs, sentences: mockSentencesFromSegments(segs),
+        fullText: segs.map(function (s) { return s.text; }).join(' / '),
+        segmentCount: segs.length, sentenceCount: 2, createdAt: isoFromMs(Date.now())
+      };
+      return {
+        passageId: pid, title: '봄날의 고양이',
+        segments: segs, sentences: mockSentencesFromSegments(segs),
+        fullText: MOCK.passages[pid].fullText, sentenceCount: 2, confidence: 0.93, needsRetake: false,
+        warnings: ['🧪 데모 모드에서는 실제 사진 대신 예시 지문 「봄날의 고양이」를 돌려줘요.'],
+        imageFileId: '', model: 'demo'
+      };
+    }
+    if (action === 'saveRecording') {
+      await sleep(900);
+      if (payload.clientRequestId) {
+        var dup = null;
+        MOCK.sessions.forEach(function (s) { if (s.clientRequestId && s.clientRequestId === payload.clientRequestId) dup = s; });
+        if (dup) {
+          return {
+            sessionId: dup.sessionId, status: dup.status, audioFileId: 'demo-file', audioName: dup.audioName, audioClips: [],
+            submittedAt: dup.submittedAt, suspicionCount: dup.suspicionCount, attemptCount: dup.attemptCount,
+            retryScope: dup.retryScope, lowConfidenceCount: dup.lowConfidenceCount
+          };
+        }
+      }
+      var now = new Date();
+      var sid = 'S-' + isoFromMs(Date.now()).slice(0, 19).replace(/[-:T]/g, '').slice(0, 8) + '-' + pad2(now.getHours()) + pad2(now.getMinutes()) + pad2(now.getSeconds()) + '-' + Math.random().toString(16).slice(2, 6);
+      var p = MOCK.passages[payload.passageId];
+      if (p && Array.isArray(payload.segments)) {
+        p.segments = payload.segments.map(function (s) { return { no: s.no, sentenceId: s.sentenceId, sentenceText: s.sentenceText, text: s.text }; });
+        p.sentences = mockSentencesFromSegments(p.segments);
+        p.fullText = p.segments.map(function (s) { return s.text; }).join(' / ');
+      }
+      var st = null;
+      MOCK.students.forEach(function (x) { if (x.studentId === payload.studentId) st = x; });
+      var session = mockMakeSession(sid, payload.studentId, st ? st.name : '학생', payload.passageId, Date.now(), Number(payload.durationSec) || 0, 'PENDING', {
+        suspicionCount: 0, suspicions: [], studentFlags: payload.studentFlags || []
+      });
+      session.audioBase64 = payload.audioBase64 || '';
+      session.audioMime = payload.audioMime || 'audio/webm';
+      session.audioName = 'demo_' + sid + '.webm';
+      session.attemptCount = Number(payload.attemptCount) || 0;
+      session.clientRequestId = payload.clientRequestId || '';
+      MOCK.sessions.push(session);
+      return {
+        sessionId: sid, status: 'PENDING', audioFileId: 'demo-file', audioName: session.audioName, audioClips: [],
+        submittedAt: session.submittedAt, suspicionCount: 0, attemptCount: session.attemptCount, retryScope: 'segment', lowConfidenceCount: 0
+      };
+    }
+    if (action === 'getPendingSessions') {
+      var todayStr = isoFromMs(Date.now()).slice(0, 10);
+      var counts = { PENDING: 0, NEEDS_REREAD: 0, PASSED_TODAY: 0, HOLD: 0 };
+      var items = [];
+      MOCK.sessions.forEach(function (s) {
+        var stt = String(s.status || '').toUpperCase();
+        var rdate = String(s.reviewedAt || '').slice(0, 10);
+        if (stt === 'PENDING') counts.PENDING++;
+        else if (stt === 'NEEDS_REREAD') counts.NEEDS_REREAD++;
+        else if (stt === 'HOLD') counts.HOLD++;
+        else if (stt === 'PASSED' && rdate === todayStr) counts.PASSED_TODAY++;
+        var want = String(payload.status || 'PENDING').toUpperCase();
+        var match = false;
+        if (want === 'ALL') match = true;
+        else if (want === 'PASSED_TODAY') match = (stt === 'PASSED' && rdate === todayStr);
+        else if (want === 'PASSED') match = (stt === 'PASSED');
+        else match = (stt === want);
+        if (match) items.push(s);
+      });
+      var sort = payload.sort || 'suspicion_desc';
+      items.sort(function (a, b) {
+        if (sort === 'suspicion_desc') {
+          var d = (b.suspicionCount || 0) - (a.suspicionCount || 0);
+          if (d !== 0) return d;
+          return String(a.submittedAt).localeCompare(String(b.submittedAt));
+        }
+        if (sort === 'submitted_asc') return String(a.submittedAt).localeCompare(String(b.submittedAt));
+        return String(b.submittedAt).localeCompare(String(a.submittedAt));
+      });
+      var limit = Number(payload.limit) || 50;
+      return {
+        counts: counts,
+        sessions: items.slice(0, limit).map(function (s) {
+          return {
+            sessionId: s.sessionId, studentId: s.studentId, studentName: s.studentName, passageTitle: s.passageTitle,
+            submittedAt: s.submittedAt, durationSec: s.durationSec, suspicionCount: s.suspicionCount,
+            analysisStatus: s.analysisStatus, studentFlags: s.studentFlags, errorCount: s.errorCount, status: s.status
+          };
+        })
+      };
+    }
+    if (action === 'getSessionDetail') {
+      var ses = null;
+      MOCK.sessions.forEach(function (s) { if (s.sessionId === payload.sessionId) ses = s; });
+      if (!ses) throw new ApiError('NOT_FOUND', '데모 세션을 찾을 수 없어요.');
+      var pp = MOCK.passages[ses.passageId];
+      var segs2 = pp ? pp.segments : [];
+      var errs = MOCK.errors.filter(function (e) { return e.sessionId === ses.sessionId; }).map(function (e) {
+        return { segmentNo: e.segmentNo, errorType: e.errorType, detail: e.detail, teacherNote: e.teacherNote || '', attemptCount: 0, retryScope: 'segment', lowConfidenceCount: 0 };
+      });
+      return {
+        session: ses, segments: segs2, sentences: pp ? pp.sentences : [],
+        suspicions: ses.suspicions || [], segmentTimings: [], gate: ses.gate || [], audioClips: [],
+        audioBase64: ses.audioBase64 || '', audioMime: ses.audioMime || 'audio/webm',
+        imageBase64: '', errors: errs
+      };
+    }
+    if (action === 'saveReview') {
+      await sleep(250);
+      var target = null;
+      MOCK.sessions.forEach(function (s) { if (s.sessionId === payload.sessionId) target = s; });
+      if (!target) throw new ApiError('NOT_FOUND', '데모 세션을 찾을 수 없어요.');
+      var result = String(payload.result || '').toUpperCase();
+      var errIn = Array.isArray(payload.errors) ? payload.errors : [];
+      if (result === 'PASSED' && errIn.length) throw new ApiError('INVALID_INPUT', '통과 확정은 오류가 0개일 때만 저장할 수 있어요.');
+      MOCK.errors = MOCK.errors.filter(function (e) {
+        return !(e.sessionId === target.sessionId && e.source === 'teacher');
+      });
+      var pp2 = MOCK.passages[target.passageId];
+      var segMap = {};
+      if (pp2) pp2.segments.forEach(function (s) { segMap[s.no] = s.text; });
+      var newErrs = errIn.map(function (e, i) {
+        return {
+          errorId: 'E-DEMO-' + (++MOCK.seq), sessionId: target.sessionId, studentId: target.studentId, studentName: target.studentName,
+          passageId: target.passageId, passageTitle: target.passageTitle, segmentNo: Number(e.segmentNo),
+          segmentText: segMap[Number(e.segmentNo)] || '', errorType: e.errorType, detail: e.detail || '',
+          teacherNote: e.teacherNote || '', source: 'teacher', sessionSubmittedAt: target.submittedAt, createdAt: isoFromMs(Date.now())
+        };
+      });
+      MOCK.errors = MOCK.errors.concat(newErrs);
+      var orderMap = {}, orderArr = [];
+      newErrs.forEach(function (e) {
+        if (!orderMap[e.segmentNo]) { orderMap[e.segmentNo] = []; orderArr.push(e.segmentNo); }
+        orderMap[e.segmentNo].push(e.errorType);
+      });
+      var summary = orderArr.map(function (no) { return no + ':' + orderMap[no].join('/'); }).join(',');
+      target.status = result;
+      target.errorCount = newErrs.length;
+      target.errorSummary = summary;
+      target.reviewer = payload.reviewer || '박유정';
+      target.reviewedAt = isoFromMs(Date.now());
+      var note = String(payload.note || '').trim();
+      var rr = (payload.rereadSegments || []).slice().sort(function (a, b) { return a - b; });
+      if (result === 'NEEDS_REREAD' && rr.length) note = '[재읽기: ' + rr.join(',') + ']' + (note ? ' ' + note : '');
+      target.note = note;
+      return { sessionId: target.sessionId, status: result, errorCount: newErrs.length, errorSummary: summary, savedErrorIds: newErrs.map(function (e) { return e.errorId; }), reviewedAt: target.reviewedAt };
+    }
+    if (action === 'getStudentStats') {
+      var days = Number(payload.days) || 30;
+      var cutoff = Date.now() - days * 24 * 3600 * 1000;
+      var sidWant = String(payload.studentId || '').trim();
+      function calcMock(st) {
+        var my = MOCK.sessions.filter(function (s) { return s.studentId === st.studentId && Date.parse(s.submittedAt) >= cutoff; });
+        var ids = {};
+        my.forEach(function (s) { ids[s.sessionId] = true; });
+        var errs = MOCK.errors.filter(function (e) { return e.studentId === st.studentId && ids[e.sessionId]; });
+        var passed = 0, reread = 0;
+        my.forEach(function (s) { if (s.status === 'PASSED') passed++; if (s.status === 'NEEDS_REREAD') reread++; });
+        var byTypeMap = {}, partMap = {}, segMap2 = {};
+        errs.forEach(function (e) {
+          byTypeMap[e.errorType] = (byTypeMap[e.errorType] || 0) + 1;
+          var p = mockExtractParticle(e.segmentText);
+          if (p) partMap[p] = (partMap[p] || 0) + 1;
+          if (e.segmentText) segMap2[e.segmentText] = (segMap2[e.segmentText] || 0) + 1;
+        });
+        function top(m, k) {
+          return Object.keys(m).map(function (key) { var o = {}; o[k] = key; o.count = m[key]; return o; }).sort(function (a, b) { return b.count - a.count; }).slice(0, 5);
+        }
+        var asc = my.slice().sort(function (a, b) { return String(a.submittedAt).localeCompare(String(b.submittedAt)); });
+        var desc = my.slice().sort(function (a, b) { return String(b.submittedAt).localeCompare(String(a.submittedAt)); });
+        return {
+          summary: { sessionCount: my.length, passedCount: passed, rereadCount: reread, errorCount: errs.length, avgErrorsPerSession: my.length ? Math.round(errs.length / my.length * 10) / 10 : 0 },
+          byType: top(byTypeMap, 'errorType'), topParticles: top(partMap, 'particle'), topSegments: top(segMap2, 'segmentText'),
+          recentTrend: asc.map(function (s) { return { date: String(s.submittedAt).slice(0, 10), sessionId: s.sessionId, errorCount: s.errorCount || 0 }; }),
+          recentSessions: desc.slice(0, 10).map(function (s) { return { sessionId: s.sessionId, passageTitle: s.passageTitle, date: String(s.submittedAt).slice(0, 10), errorCount: s.errorCount || 0, status: s.status }; })
+        };
+      }
+      if (!sidWant) {
+        return { students: MOCK.students.map(function (st) {
+          var stt = calcMock(st);
+          return { studentId: st.studentId, name: st.name, grade: st.grade, sessionCount: stt.summary.sessionCount, passedCount: stt.summary.passedCount, rereadCount: stt.summary.rereadCount, errorCount: stt.summary.errorCount, avgErrorsPerSession: stt.summary.avgErrorsPerSession };
+        }) };
+      }
+      var st2 = null;
+      MOCK.students.forEach(function (x) { if (x.studentId === sidWant) st2 = x; });
+      if (!st2) throw new ApiError('NOT_FOUND', '학생을 찾을 수 없어요.');
+      var c = calcMock(st2);
+      return { student: { studentId: st2.studentId, name: st2.name, grade: st2.grade }, summary: c.summary, byType: c.byType, topParticles: c.topParticles, topSegments: c.topSegments, recentTrend: c.recentTrend, recentSessions: c.recentSessions };
+    }
+    if (action === 'listPassages') {
+      return { passages: Object.keys(MOCK.passages).map(function (k) { var p = MOCK.passages[k]; return { passageId: p.passageId, title: p.title, grade: p.grade, fullText: p.fullText, segmentCount: p.segmentCount, sentenceCount: p.sentenceCount, status: 'READY', createdAt: p.createdAt }; }) };
+    }
+    throw new ApiError('INVALID_INPUT', '데모 모드에서는 이 기능을 쓸 수 없어요: ' + action);
+  }
+
+  /* ============================================================
+   * 이벤트 연결
+   * ============================================================ */
+  function bindEvents() {
+    // 상단
+    el('btnOpenSettings').addEventListener('click', openSettingsModal);
+    el('connChip').addEventListener('click', openSettingsModal);
+
+    // 홈
+    el('btnStudentStart').addEventListener('click', startStudentFlow);
+    el('btnTeacherEntry').addEventListener('click', openTeacherEntry);
+    el('btnHomeConnect').addEventListener('click', openSettingsModal);
+    el('btnHomeDemo').addEventListener('click', function () { enableMock(true); toast('데모 모드로 전환했어요. 화면을 눌러 연습해 보세요.'); });
+
+    // 이름 선택
+    el('btnStudentsBack').addEventListener('click', function () { showScreen('home'); });
+    el('studentSearch').addEventListener('input', renderStudents);
+    el('btnStudentsRetry').addEventListener('click', openStudentSelect);
+
+    // 촬영
+    el('btnPhotoBack').addEventListener('click', function () { showScreen('students'); });
+    el('cameraInput').addEventListener('change', function () { handlePhotoFile(this); });
+    el('galleryInput').addEventListener('change', function () { handlePhotoFile(this); });
+
+    // 크롭
+    el('btnCropBack').addEventListener('click', function () { showScreen('photo'); });
+    el('btnRotate').addEventListener('click', rotateCrop);
+    el('btnUseAll').addEventListener('click', function () { proceedFromCrop(true); });
+    el('btnCropNext').addEventListener('click', function () { proceedFromCrop(false); });
+    var ov = el('cropOverlay');
+    ov.addEventListener('pointerdown', onCropPointerDown);
+    ov.addEventListener('pointermove', onCropPointerMove);
+    ov.addEventListener('pointerup', onCropPointerUp);
+    ov.addEventListener('pointercancel', onCropPointerUp);
+    window.addEventListener('resize', function () { if (S.screen === 'crop' && S.crop.source) drawCropView(); });
+
+    // 지문 확인
+    el('btnConfirmBack').addEventListener('click', function () { showScreen('photo'); });
+    el('btnRetake').addEventListener('click', function () { showScreen('photo'); });
+    el('btnProceed').addEventListener('click', function () {
+      if (!S.ocr || !S.ocr.segments || !S.ocr.segments.length) { toast('마디가 없어요. 다시 찍어 주세요.'); return; }
+      enterRecord();
+    });
+    el('btnFlagMode').addEventListener('click', function () { S.flagMode = !S.flagMode; renderConfirm(); });
+    el('ocrThumbWrap').addEventListener('click', function () { zoomImage(S.ocrImageDataUrl); });
+
+    // 녹음
+    el('btnRecBack').addEventListener('click', function () {
+      if (!S.rec) { enterConfirm(false); return; }
+      if (S.rec.state === 'preview') { discardBlob(); stopMicQuietly(); enterConfirm(false); return; }
+      stopMicQuietly();
+      enterConfirm(false);
+    });
+    el('btnStartRec').addEventListener('click', startCountdownAndRecord);
+    el('btnStopRec').addEventListener('click', stopRecordingByButton);
+    el('btnRerecord').addEventListener('click', function () { if (S.rec && S.rec.submitting) return; startCountdownAndRecord(); });
+    el('btnSubmitRec').addEventListener('click', submitRecording);
+
+    // 완료
+    el('btnNextFriend').addEventListener('click', goHomeAndReset);
+
+    // 교사 탭
+    el('btnTeacherExit').addEventListener('click', function () { cleanupReviewAudio(); showScreen('home'); updateHomeSetupHint(); });
+    $$('.tab-btn').forEach(function (b) {
+      b.addEventListener('click', function () { switchTeacherTab(b.dataset.tab); });
+    });
+    el('listSort').addEventListener('change', function () { S.teacher.sort = el('listSort').value; loadPending(false); });
+    el('listStudentFilter').addEventListener('change', function () {
+      S.teacher.studentFilter = el('listStudentFilter').value || '';
+      renderSessionList();
+    });
+    el('btnListRefresh').addEventListener('click', function () { loadPending(false); });
+    el('btnListRetry').addEventListener('click', function () { loadPending(false); });
+    el('statsStudentSelect').addEventListener('change', function () { loadStudentStats(el('statsStudentSelect').value); });
+    el('statsDaysSelect').addEventListener('change', function () { loadStatsInit(); });
+    el('btnStatsRefresh').addEventListener('click', function () { loadStatsInit(); });
+
+    // 상세
+    el('btnDetailBack').addEventListener('click', function () { cleanupReviewAudio(); showScreen('teacher'); switchTeacherTab('list'); });
+    el('chkAutoNext').addEventListener('change', function () { setAutoNext(el('chkAutoNext').checked); });
+    el('btnPlay').addEventListener('click', togglePlay);
+    el('btnBack5').addEventListener('click', function () {
+      var audio = el('detailAudio');
+      if (!S.review || !S.review.hasAudio) return;
+      try { audio.currentTime = Math.max(0, (audio.currentTime || 0) - 5); } catch (e) {}
+    });
+    el('seekBar').addEventListener('input', function () {
+      var audio = el('detailAudio');
+      if (!S.review || !S.review.hasAudio) return;
+      S.review.probing = false;
+      S.review.pendingStopAt = null;
+      try { audio.currentTime = Number(el('seekBar').value) || 0; } catch (e) {}
+    });
+    $$('#speedBtns .speed-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var sp = Number(b.dataset.speed) || 1;
+        if (S.review) S.review.speed = sp;
+        var audio = el('detailAudio');
+        try { audio.playbackRate = sp; } catch (e) {}
+        $$('#speedBtns .speed-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+      });
+    });
+    el('tagDetailInput').addEventListener('input', function () {
+      var r = S.review;
+      if (!r || !r.selectedNo) return;
+      var no = r.selectedNo;
+      var val = el('tagDetailInput').value;
+      if (r.errorsBySeg[no]) r.errorsBySeg[no].detail = val;
+      else if (val) r.errorsBySeg[no] = { types: [], detail: val };
+    });
+    el('detailPhotoWrap').addEventListener('click', function () {
+      if (S.review) zoomImage(el('detailPhoto').src);
+    });
+    el('btnHold').addEventListener('click', function () { doSaveReview('HOLD'); });
+    el('btnReread').addEventListener('click', function () { doSaveReview('NEEDS_REREAD'); });
+    el('btnPass').addEventListener('click', function () {
+      if (el('btnPass').disabled) { toast('오류가 태그된 마디를 먼저 풀어 주세요.'); return; }
+      doSaveReview('PASSED');
+    });
+
+    // 모달 배경 닫기
+    el('modalBackdrop').addEventListener('click', function (e) {
+      if (e.target === el('modalBackdrop')) closeModal();
+    });
+
+    // 키보드 단축키 (PC 검수용): Space 재생, ←/→ 마디, 1~6 태그, Enter 통과
+    document.addEventListener('keydown', function (e) {
+      if (S.screen !== 'detail' || !S.review) return;
+      if (!el('modalBackdrop').classList.contains('hidden')) return;
+      var tag = e.target && e.target.tagName ? String(e.target.tagName).toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      var r = S.review;
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); return; }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        if (!r.segments.length) return;
+        e.preventDefault();
+        var idx = 0;
+        for (var i = 0; i < r.segments.length; i++) { if (r.segments[i].no === r.selectedNo) { idx = i; break; } }
+        var ni = clamp(idx + (e.key === 'ArrowRight' ? 1 : -1), 0, r.segments.length - 1);
+        selectSegment(r.segments[ni].no, { scroll: true });
+        return;
+      }
+      if (e.key >= '1' && e.key <= '6') {
+        var t = TAG_TYPES[Number(e.key) - 1];
+        if (t && r.selectedNo) toggleTag(r.selectedNo, t);
+        return;
+      }
+      if (e.key === 'Enter') {
+        if (!el('btnPass').disabled) doSaveReview('PASSED');
+      }
+    });
+  }
+
+  /* ============================================================
+   * 크롭 포인터 조작
+   * ============================================================ */
+  function onCropPointerDown(e) {
+    if (!S.crop.source) return;
+    var rect = el('cropOverlay').getBoundingClientRect();
+    var px = (e.clientX - rect.left) / rect.width;
+    var py = (e.clientY - rect.top) / rect.height;
+    var r = S.crop.rect;
+    var aspect = rect.height / Math.max(1, rect.width);
+    var corners = { nw: [r.x, r.y], ne: [r.x + r.w, r.y], sw: [r.x, r.y + r.h], se: [r.x + r.w, r.y + r.h] };
+    var best = null, bestD = 1e9;
+    Object.keys(corners).forEach(function (k) {
+      var dx = px - corners[k][0];
+      var dy = (py - corners[k][1]) * aspect;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < bestD) { bestD = d; best = k; }
+    });
+    if (bestD <= 0.06) {
+      S.crop.drag = { mode: best, startX: px, startY: py, rect: Object.assign({}, r) };
+    } else if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+      S.crop.drag = { mode: 'move', startX: px, startY: py, rect: Object.assign({}, r) };
+    } else {
+      return;
+    }
+    e.preventDefault();
+    try { el('cropOverlay').setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function onCropPointerMove(e) {
+    var d = S.crop.drag;
+    if (!d) return;
+    var rect = el('cropOverlay').getBoundingClientRect();
+    var px = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    var py = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+    var dx = px - d.startX;
+    var dy = py - d.startY;
+    var MIN = 0.08;
+    var r;
+    if (d.mode === 'move') {
+      r = { x: clamp(d.rect.x + dx, 0, 1 - d.rect.w), y: clamp(d.rect.y + dy, 0, 1 - d.rect.h), w: d.rect.w, h: d.rect.h };
+    } else {
+      var left = d.rect.x, top = d.rect.y, right = d.rect.x + d.rect.w, bottom = d.rect.y + d.rect.h;
+      if (d.mode.indexOf('w') !== -1) left = clamp(d.rect.x + dx, 0, right - MIN);
+      if (d.mode.indexOf('e') !== -1) right = clamp(right + dx, left + MIN, 1);
+      if (d.mode.indexOf('n') !== -1) top = clamp(d.rect.y + dy, 0, bottom - MIN);
+      if (d.mode.indexOf('s') !== -1) bottom = clamp(bottom + dy, top + MIN, 1);
+      r = { x: left, y: top, w: right - left, h: bottom - top };
+    }
+    S.crop.rect = r;
+    positionCropBox();
+    e.preventDefault();
+  }
+  function onCropPointerUp(e) {
+    S.crop.drag = null;
+    try { el('cropOverlay').releasePointerCapture(e.pointerId); } catch (err) {}
+  }
+
+  /* ============================================================
+   * 시작
+   * ============================================================ */
+  function init() {
+    loadLocalSettings();
+    bindEvents();
+    setupDetailAudio();
+    updateConnChipFromCache();
+    showScreen('home');
+    if (S.apiUrl && !S.mock) refreshConnectionState(false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
